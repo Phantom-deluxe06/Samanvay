@@ -7,7 +7,7 @@ import { homeFor } from '@/components/shell/nav';
 import { HeroArt } from './HeroArt';
 import { StoryGraph } from './StoryGraph';
 import { MEDIA } from './media';
-import { useReducedMotion, useRevealAll, useScrollProgress, WordReveal } from './motion';
+import { useReducedMotion, useRevealAll, useScrollProgress, useStickyWorks, WordReveal } from './motion';
 
 const STAGES = [
   { tag: 'L1 · same college', title: 'Three bureaus, one college, three spellings.', body: 'PGRC, the Regulation Bureau and a Regional Office each hold a case on the same college, written three different ways. SAMANVAY links all three to one AICTE ID and tells every bureau involved.' },
@@ -44,15 +44,17 @@ export function Landing() {
   const root = React.useRef<HTMLDivElement>(null);
   const story = React.useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
+  const stickyOk = useStickyWorks();
+  const pinned = !reduced && stickyOk;
   const p = useScrollProgress(story);
   useRevealAll(root);
   const { session } = useSession();
   const enter = session ? homeFor(session.role) : '/login';
-  const stage = reduced ? 3 : Math.min(3, p * 3.4 + 0.6);
+  const stage = pinned ? Math.min(3, p * 3.4 + 0.6) : 3;
   const active = Math.min(2, Math.floor(Math.max(0, stage - 1)));
 
   return (
-    <div ref={root} className="grain relative min-h-screen overflow-x-hidden bg-ivory text-navy">
+    <div ref={root} className="grain relative min-h-screen bg-ivory text-navy" style={{ overflowX: 'clip' }}>
       {/* nav */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-ivory/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
@@ -69,6 +71,19 @@ export function Landing() {
       </header>
 
       {/* hero */}
+      <div className="relative">
+      {MEDIA.heroBg && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <picture>
+            {MEDIA.heroBgWebp && <source srcSet={MEDIA.heroBgWebp} type="image/webp" />}
+            <img src={MEDIA.heroBg} alt="" className="absolute inset-0 h-full w-full object-cover object-[60%_center]" />
+          </picture>
+          {/* keeps the headline readable over the bright sky: ivory on the left, a touch of indigo on the right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-ivory via-ivory/85 to-[#26307a]/15 lg:via-ivory/70" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ivory/90 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ivory to-transparent" />
+        </div>
+      )}
       <section className="relative mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-5 pb-16 pt-24 lg:grid-cols-[1.05fr_1fr]">
         <div className="blob blob-a left-[-160px] top-[60px] h-[420px] w-[420px]" />
         <div className="blob blob-b bottom-[0px] right-[-120px] h-[480px] w-[480px]" />
@@ -100,7 +115,6 @@ export function Landing() {
           ) : (
             <>
               <HeroArt />
-              <Slot label="Video" file="/media/hero.mp4" />
             </>
           )}
           <div className="absolute right-3 top-3 rounded-2xl border border-line bg-card/90 px-3 py-2 text-[11px] shadow-sm backdrop-blur">
@@ -109,6 +123,8 @@ export function Landing() {
           </div>
         </div>
       </section>
+
+      </div>
 
       {/* marquee */}
       <div className="relative overflow-hidden border-y border-line bg-card/60 py-3 text-[13px] text-muted">
@@ -120,21 +136,21 @@ export function Landing() {
       </div>
 
       {/* pinned scroll story */}
-      <section id="story" ref={story} className={reduced ? 'relative' : 'relative h-[300vh]'}>
-        <div className={reduced ? 'mx-auto max-w-6xl px-5 py-20' : 'sticky top-0 mx-auto flex h-[100svh] max-w-6xl items-center px-5'}>
+      <section id="story" ref={story} className={!pinned ? 'relative' : 'relative h-[300vh]'}>
+        <div className={!pinned ? 'mx-auto max-w-6xl px-5 py-20' : 'sticky top-0 mx-auto flex h-[100svh] max-w-6xl items-center px-5'}>
           <div className="grid w-full items-center gap-10 lg:grid-cols-2">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-saffron">How it links</div>
               <div className="relative mt-4 min-h-[240px]">
                 {STAGES.map((s, i) => (
-                  <div key={s.tag} className={reduced ? 'mb-8' : 'absolute inset-0 transition-all duration-500'} style={reduced ? undefined : { opacity: active === i ? 1 : 0, transform: `translateY(${(i - active) * 24}px)` }} aria-hidden={!reduced && active !== i}>
+                  <div key={s.tag} className={!pinned ? 'mb-8' : 'absolute inset-0 transition-all duration-500'} style={!pinned ? undefined : { opacity: active === i ? 1 : 0, transform: `translateY(${(i - active) * 24}px)` }} aria-hidden={pinned && active !== i}>
                     <div className="inline-flex rounded-full border border-line bg-card px-3 py-1 text-[11px] font-semibold text-brand-blue">{s.tag}</div>
                     <h2 className="mt-3 font-display text-3xl font-semibold leading-tight md:text-4xl">{s.title}</h2>
                     <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{s.body}</p>
                   </div>
                 ))}
               </div>
-              {!reduced && (
+              {pinned && (
                 <div className="mt-6 flex gap-2" aria-hidden>
                   {STAGES.map((s, i) => <span key={s.tag} className="h-1 w-16 overflow-hidden rounded-full bg-line"><span className="block h-full bg-brand-blue transition-all" style={{ width: `${Math.min(100, Math.max(0, (stage - 1 - i) * 100))}%` }} /></span>)}
                 </div>
@@ -150,7 +166,7 @@ export function Landing() {
       {/* Follow the trust band with a picture slot */}
       <section id="trust" className="relative overflow-hidden">
         <div className="absolute inset-0">
-          {MEDIA.band ? <img src={MEDIA.band} alt="" className="h-full w-full object-cover" /> : (
+          {MEDIA.band ? <img src={MEDIA.band} alt="" className="h-full w-full object-cover object-right" /> : (
             <svg className="h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 600" aria-hidden>
               <rect width="1200" height="600" fill="#1b1f3b" />
               {Array.from({ length: 18 }).map((_, i) => <path key={i} d={`M-50 ${60 + i * 32} C 300 ${20 + i * 30}, 700 ${120 + i * 28}, 1250 ${50 + i * 33}`} stroke="#3a3f6e" strokeWidth="1" fill="none" />)}
@@ -201,7 +217,7 @@ export function Landing() {
       {/* closing */}
       <section className="relative mx-5 mb-10 overflow-hidden rounded-[28px] md:mx-auto md:max-w-6xl">
         <div className="absolute inset-0">
-          {MEDIA.closing ? <img src={MEDIA.closing} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-[radial-gradient(800px_400px_at_20%_0%,#c7cdf5,transparent),radial-gradient(700px_400px_at_100%_100%,#ffd3a3,transparent)] bg-card" />}
+          {MEDIA.closing ? <><img src={MEDIA.closing} alt="" className="h-full w-full object-cover object-bottom" /><div className="absolute inset-0 bg-gradient-to-b from-ivory/80 via-ivory/40 to-transparent" /></> : <div className="h-full w-full bg-[radial-gradient(800px_400px_at_20%_0%,#c7cdf5,transparent),radial-gradient(700px_400px_at_100%_100%,#ffd3a3,transparent)] bg-card" />}
         </div>
         {!MEDIA.closing && <Slot label="Picture" file="/media/closing.jpg" />}
         <div className="reveal relative px-8 py-16 text-center md:py-20">

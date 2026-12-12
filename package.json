@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Samanvay \u2014 AI-assisted single-window complaint monitoring dashboard for AICTE (SIH 2026 PS 26264). Prototype with synthetic data.",
+  "description": "Samanvay — AI-assisted single-window complaint monitoring dashboard for AICTE (SIH 2026 PS 26264). Prototype with synthetic data.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,7 +15,9 @@
     "check:noinstall": "node --no-warnings --import ./tools/no-install/register.mjs scripts/check-hero.ts && node --no-warnings --import ./tools/no-install/register.mjs scripts/angles-preview.ts",
     "test:noinstall": "node --no-warnings --import ./tools/no-install/register.mjs --test src/engine/__tests__/engine.test.ts src/engine/__tests__/angles.test.ts",
     "model:fetch": "node scripts/fetch-model.mjs",
-    "db:up": "docker compose up -d db"
+    "db:up": "docker compose up -d db",
+    "test:e2e": "node scripts/e2e/e2e.mjs http://localhost:3000",
+    "media:draw": "node scripts/make-backgrounds.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "^9.0.3",
