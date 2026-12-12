@@ -20,8 +20,8 @@ export function Topbar() {
   const rolePill = session ? `${role?.label}${session.region ? ` · ${session.region} Region` : ''} · ${session.officer}` : '';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:h-16 lg:px-6">
-      <h1 className="min-w-0 truncate text-base font-bold text-navy lg:text-lg">{titleFor(pathname)}</h1>
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-ivory/85 px-4 backdrop-blur-md lg:h-16 lg:px-6">
+      <h1 className="min-w-0 truncate font-display text-base font-semibold text-navy lg:text-lg">{titleFor(pathname)}</h1>
       <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         <SearchButton />
         <NotificationsBell />

@@ -5,7 +5,7 @@ Samanvay ("coordination") is a single-window dashboard for AICTE. It tracks comp
 Complaints about the same institution reach different bureaus with different spellings, such as "SVIT Engg Clg", "Sri Venkatesa Inst. of Tech." and "S.V. Institute of Technology". Samanvay:
 
 1. **Matches every complaint to an institution**: AICTE ID first, then alias, acronym, initials and fuzzy name matching, with city and pincode. Every match shows a confidence % and written reasons.
-2. **Detects overlaps**: **L1** is the same institution open in more than one bureau. **L2** is the same issue raised twice in different words.
+2. **Detects overlaps**: **L1** is the same institution open in more than one bureau. **L2** is the same issue raised twice in different words. **L3 (Follow the Trust)** is different colleges run by the same trust or society, with open cases spread across bureaus.
 3. **Raises "Potential Overlapping Cases – Coordination Required"**, groups the cases into a cluster, suggests a lead bureau and gives the bureaus a shared notes thread.
 4. **Tracks every case**: SLA timers, auto-escalation, a hash-chained audit trail, an institution risk score, and reports with PDF and Excel export.
 
@@ -13,24 +13,55 @@ Complaints about the same institution reach different bureaus with different spe
 
 > **All data is synthetic, and every institution name is fictional.** Any resemblance to a real institution is unintended.
 
-## Run it
+## Run it (full stack, one command)
+
+You need **Docker Desktop** (Windows, macOS or Linux). Then:
+
+```bash
+git clone https://github.com/Phantom-deluxe06/Samanvay.git
+cd Samanvay
+git checkout angles-groundwork
+docker compose up --build
+```
+
+Open **http://localhost:3000**. The first start takes a few minutes: it builds the app, downloads the MiniLM model (about 25 MB) into the image, creates the PostgreSQL tables and seeds 500 institutions, 2,000 complaints and 471 trusts.
+
+**Demo sign-ins** (password `Samanvay@2026` for all, or tap a role on the login page):
+
+| Role | Email |
+|---|---|
+| PGRC officer | `pgrc@samanvay.demo` |
+| Regulation Bureau officer | `rb@samanvay.demo` |
+| Regional Officer | `ro.southern@samanvay.demo` (also `ro.western`, `ro.northern`, `ro.eastern`, `ro.central`, `ro.south-western`, `ro.north-western`, `ro.north-eastern`) |
+| Senior management (read only) | `senior@samanvay.demo` |
+| System admin | `admin@samanvay.demo` |
+
+Check that everything is up: **http://localhost:3000/api/health** shows the row counts and whether MiniLM is live.
+
+Stop with `Ctrl+C`. Data stays in the `pgdata` volume. `docker compose down -v` wipes it and the next start seeds again.
+
+### Without Docker (for development)
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+docker compose up -d db          # or any PostgreSQL 14+ with pg_trgm, on port 5433
+cp .env.example .env.local
+npm run model:fetch              # optional: downloads MiniLM into ./.models
+npm run dev                      # http://localhost:3000
 ```
 
-There is no backend and no environment variables are needed. After `npm install` everything works offline, including the bundled Inter font and the client-side PDF and Excel export.
+`NEXT_PUBLIC_API_MODE=mock npm run dev` still runs the old browser-only demo with no server or database.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server |
+| `docker compose up --build` | Whole stack: app + PostgreSQL |
+| `npm run dev` | Development server (needs `DATABASE_URL`) |
 | `npm run build && npm start` | Production build and server |
 | `npm test` | Vitest unit tests for the matching and overlap engine |
 | `npm run check:hero` | Prints the match for the three hero spellings and seed quality statistics |
-| `npm run lint` | ESLint (`next/core-web-vitals`) |
+| `npm run model:fetch` | Downloads the MiniLM model for offline use |
 
-On first load, the browser builds the synthetic database: 500 institutions and 2,000 complaints from seed 2026, with the matching engine run on every complaint. This takes 1–3 seconds. Changes are kept in `localStorage` as a small overlay on the deterministic seed. **Demo → Reset demo data** clears them.
+How the backend is built: [docs/backend.md](docs/backend.md).
 
 ## Demo script (about 5 minutes)
 

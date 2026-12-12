@@ -22,7 +22,7 @@ import { OverlapBanner } from '@/components/overlaps/OverlapBanner';
 const ClusterGraph = dynamic(() => import('@/components/overlaps/ClusterGraph'), { ssr: false, loading: () => <Skeleton className="h-[280px] w-full" /> });
 
 const DOT: Partial<Record<CaseAction['type'], string>> = {
-  Escalated: '#C0392B', 'Linked to cluster': '#F39C34', 'Overlap alert': '#F39C34', 'Lead accepted': '#F39C34', Unlinked: '#F39C34',
+  Escalated: '#C0392B', 'Linked to cluster': '#B45309', 'Overlap alert': '#B45309', 'Lead accepted': '#B45309', Unlinked: '#B45309',
   Disposed: '#1E8449', 'Match confirmed': '#7A5CA8', 'Match rejected': '#7A5CA8',
 };
 
@@ -31,7 +31,7 @@ function Timeline({ actions }: { actions: CaseAction[] }) {
     <ol className="relative space-y-4 border-l-2 border-line pl-5">
       {[...actions].reverse().map((a) => (
         <li key={a.id} className="relative">
-          <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white" style={{ background: DOT[a.type] ?? '#1A6FC4' }} aria-hidden />
+          <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white" style={{ background: DOT[a.type] ?? '#26307A' }} aria-hidden />
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
             <strong className="text-navy">{a.type}</strong>
             <BureauTag bureau={a.bureau} />

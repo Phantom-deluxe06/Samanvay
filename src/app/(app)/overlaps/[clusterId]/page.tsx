@@ -26,8 +26,8 @@ function Legend() {
   );
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-muted">
-      {item('#1A6FC4', 'PGRC')}
-      {item('#E67E22', 'RB')}
+      {item('#26307A', 'PGRC')}
+      {item('#C2621A', 'RB')}
       {item('#1E8449', 'Regional Office')}
       {item('#7A5CA8', 'Other cell')}
       <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full border-[3px] border-brand-red" />Overdue</span>
@@ -57,7 +57,7 @@ function WhyLinked({ cl, onOpen }: { cl: ClusterView; onOpen: (id: string) => vo
           </div>
         ))}
         {cl.l2Edges.length > 0 && (
-          <div className="rounded-md border border-[#F5C8A0] bg-[#FFF4E5] p-3 text-[13px]">
+          <div className="rounded-md border border-[#F5C8A0] bg-[#FDF1E2] p-3 text-[13px]">
             <div className="font-semibold text-[#A35A0A]">Same issue raised more than once (L2)</div>
             <ul className="mt-1 space-y-1">
               {cl.l2Edges.map((e) => (

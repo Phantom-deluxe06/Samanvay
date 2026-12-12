@@ -34,8 +34,8 @@ export function Toaster() {
           key={t.id}
           onOpenChange={(o) => !o && remove(t.id)}
           className={cn(
-            'flex items-start gap-3 rounded-card border bg-white p-3.5 pr-8 shadow-xl data-[state=open]:animate-pop-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80',
-            t.tone === 'overlap' ? 'border-[1.5px] border-brand-saffron bg-[#FFF4E5]' : 'border-line',
+            'flex items-start gap-3 rounded-card border bg-card p-3.5 pr-8 shadow-xl data-[state=open]:animate-pop-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80',
+            t.tone === 'overlap' ? 'border-[1.5px] border-brand-saffron bg-[#FDF1E2]' : 'border-line',
           )}
         >
           {ICON[t.tone]}

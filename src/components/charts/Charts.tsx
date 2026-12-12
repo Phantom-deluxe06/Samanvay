@@ -8,14 +8,14 @@ import {
 /** Chart tokens: recessive hairline grid, muted axis text, text never in series colour. */
 export const CHART = {
   grid: '#E6ECF3',
-  axis: '#5B6B82',
-  text: '#0F2A52',
+  axis: '#6B6878',
+  text: '#1B1F3B',
   surface: '#FFFFFF',
-  tick: { fontSize: 11, fill: '#5B6B82' },
+  tick: { fontSize: 11, fill: '#6B6878' },
 };
 
 /** Validated categorical order (blue, orange, aqua, yellow, magenta, green, violet) + neutral "Other". */
-export const CATEGORICAL = ['#1A6FC4', '#E67E22', '#1BAF7A', '#EDA100', '#E87BA4', '#008300', '#6250D6'];
+export const CATEGORICAL = ['#26307A', '#C2621A', '#1BAF7A', '#EDA100', '#E87BA4', '#008300', '#6250D6'];
 export const OTHER_GRAY = '#9AA9BF';
 
 const compact = (n: number) => (Math.abs(n) >= 1000 ? `${Math.round(n / 100) / 10}K` : String(n));
@@ -23,7 +23,7 @@ const compact = (n: number) => (Math.abs(n) >= 1000 ? `${Math.round(n / 100) / 1
 function TooltipBox({ active, payload, label }: TooltipProps<number, string>) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-line bg-white px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-md border border-line bg-card px-3 py-2 text-xs shadow-lg">
       {label !== undefined && <div className="mb-1 font-semibold text-navy">{label}</div>}
       {payload.map((p) => (
         <div key={String(p.dataKey)} className="flex items-center gap-2 text-navy">
@@ -52,7 +52,7 @@ function LegendRow({ items }: { items: { label: string; color: string; dashed?: 
 export interface Series { key: string; label: string; color: string }
 
 /** Horizontal bars, single series, value at the tip. */
-export function HBarChart<T extends Record<string, unknown>>({ data, labelKey, valueKey, valueLabel, color = '#1A6FC4', height, onClick, colorFor }: {
+export function HBarChart<T extends Record<string, unknown>>({ data, labelKey, valueKey, valueLabel, color = '#26307A', height, onClick, colorFor }: {
   data: T[]; labelKey: keyof T & string; valueKey: keyof T & string; valueLabel: string; color?: string; height?: number; onClick?: (row: T) => void; colorFor?: (row: T) => string;
 }) {
   const h = height ?? Math.max(160, data.length * 30 + 30);
@@ -62,7 +62,7 @@ export function HBarChart<T extends Record<string, unknown>>({ data, labelKey, v
         <CartesianGrid horizontal={false} stroke={CHART.grid} />
         <XAxis type="number" tick={CHART.tick} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={compact} />
         <YAxis type="category" dataKey={labelKey} tick={{ ...CHART.tick, fill: CHART.text }} width={96} axisLine={false} tickLine={false} />
-        <Tooltip content={<TooltipBox />} cursor={{ fill: '#EEF2F7' }} />
+        <Tooltip content={<TooltipBox />} cursor={{ fill: '#F6F1E6' }} />
         <Bar
           dataKey={valueKey}
           name={valueLabel}
@@ -93,7 +93,7 @@ export function ColumnChart<T extends Record<string, unknown>>({ data, xKey, ser
           <CartesianGrid vertical={false} stroke={CHART.grid} />
           <XAxis dataKey={xKey} tick={CHART.tick} axisLine={{ stroke: CHART.grid }} tickLine={false} interval={thinTicks ? 'preserveStartEnd' : 0} minTickGap={thinTicks ? 6 : 0} angle={angleTicks ? -30 : 0} textAnchor={angleTicks ? 'end' : 'middle'} height={angleTicks ? 60 : 30} />
           <YAxis tick={CHART.tick} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={compact} />
-          <Tooltip content={<TooltipBox />} cursor={{ fill: '#EEF2F7' }} />
+          <Tooltip content={<TooltipBox />} cursor={{ fill: '#F6F1E6' }} />
           {series.map((s) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} maxBarSize={24} radius={[4, 4, 0, 0]} label={showValues ? { position: 'top', fill: CHART.text, fontSize: 11, fontWeight: 600 } : undefined}>
               {barColors && series.length === 1 && data.map((_, i) => <Cell key={i} fill={barColors[i % barColors.length]} />)}
@@ -165,7 +165,7 @@ export function DonutChart({ data, height = 200, centerLabel }: { data: { name: 
 }
 
 /** Tiny inline sparkline for table rows (plain SVG — cheap to render hundreds). */
-export function Sparkline({ values, color = '#1A6FC4', width = 72, height = 22, label }: { values: number[]; color?: string; width?: number; height?: number; label?: string }) {
+export function Sparkline({ values, color = '#26307A', width = 72, height = 22, label }: { values: number[]; color?: string; width?: number; height?: number; label?: string }) {
   const max = Math.max(1, ...values);
   const step = values.length > 1 ? (width - 6) / (values.length - 1) : 0;
   const pts = values.map((v, i) => [3 + i * step, height - 3 - (v / max) * (height - 6)] as const);

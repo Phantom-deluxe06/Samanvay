@@ -56,6 +56,21 @@ function QualityCard({ q, loading }: { q?: ModelQuality; loading: boolean }) {
             <div><div className="text-xs text-muted">L2 same-issue recall</div><Pct v={q.l2Recall} /><div className="text-[11px] text-muted">{q.l2Found}/{q.l2Planted} planted pairs</div></div>
           </div>
         )}
+        {q?.ai && (
+          <div className="mt-4 grid gap-3 border-t border-line pt-4 md:grid-cols-3" data-tour="ai-status">
+            <div>
+              <div className="text-xs text-muted">Language model</div>
+              <div className="font-display text-lg font-semibold text-navy">{q.ai.mode === 'minilm' ? 'MiniLM embeddings live' : 'TF-IDF only'}</div>
+              <div className="text-[11px] text-muted">{q.ai.mode === 'minilm' ? `${q.ai.model} · ${q.ai.embeddedCases}/${q.ai.totalCases} complaints embedded · paraphrase link at cosine ≥ ${q.ai.semanticThreshold}` : (q.ai.note ?? 'Model not loaded')}</div>
+            </div>
+            {q.ai.classifier && (
+              <>
+                <div><div className="text-xs text-muted">Category classifier accuracy</div><Pct v={Math.round(q.ai.classifier.accuracy * 1000) / 10} /><div className="text-[11px] text-muted">trained on {q.ai.classifier.trainSize}, tested on {q.ai.classifier.testSize} held-out complaints</div></div>
+                <div><div className="text-xs text-muted">Keyword list on the same test</div><span className="text-2xl font-bold text-muted">{Math.round(q.ai.classifier.keywordAccuracy * 1000) / 10}%</span><div className="text-[11px] text-muted">the old rule-based suggestion, for comparison</div></div>
+              </>
+            )}
+          </div>
+        )}
       </CardBody>
     </Card>
   );
@@ -86,7 +101,7 @@ export default function ReportsPage() {
       />
       <QualityCard q={quality.data} loading={quality.isLoading} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Report types" className="rounded-card border border-line bg-white p-2">
+        <nav aria-label="Report types" className="rounded-card border border-line bg-card p-2">
           {REPORTS.map((x) => (
             <button
               key={x.type}

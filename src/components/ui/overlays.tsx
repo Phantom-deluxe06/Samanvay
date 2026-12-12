@@ -16,7 +16,7 @@ export function DialogContent({ className, children, title, description, hideClo
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-navy/40 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
       <DialogPrimitive.Content
-        className={cn('fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-32px)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line bg-white p-5 shadow-2xl focus:outline-none data-[state=open]:animate-pop-in', className)}
+        className={cn('fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-32px)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line bg-card p-5 shadow-2xl focus:outline-none data-[state=open]:animate-pop-in', className)}
         {...props}
       >
         <DialogPrimitive.Title className="pr-8 text-base font-bold text-navy">{title}</DialogPrimitive.Title>
@@ -42,7 +42,7 @@ export function SheetContent({ className, children, title, description, width = 
         className={cn('fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-bg shadow-2xl focus:outline-none data-[state=open]:animate-slide-in-right', width, className)}
         {...props}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line bg-card px-5 py-4">
           <div>
             <DialogPrimitive.Title className="text-base font-bold text-navy">{title}</DialogPrimitive.Title>
             {description ? <DialogPrimitive.Description className="mt-0.5 text-xs text-muted">{description}</DialogPrimitive.Description> : <DialogPrimitive.Description className="sr-only">Panel</DialogPrimitive.Description>}
@@ -65,13 +65,13 @@ export function Select({ value, onValueChange, options, placeholder, className, 
     <SelectPrimitive.Root value={value} onValueChange={onValueChange} disabled={disabled}>
       <SelectPrimitive.Trigger
         aria-label={ariaLabel}
-        className={cn('inline-flex h-9 w-full items-center justify-between gap-2 rounded-md border border-line bg-white px-3 text-left text-[13px] text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:opacity-60 data-[placeholder]:text-[#8796AB]', className)}
+        className={cn('inline-flex h-9 w-full items-center justify-between gap-2 rounded-md border border-line bg-card px-3 text-left text-[13px] text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:opacity-60 data-[placeholder]:text-[#9A95A3]', className)}
       >
         <span className="truncate"><SelectPrimitive.Value placeholder={placeholder} /></span>
         <SelectPrimitive.Icon><ChevronDown className="h-4 w-4 opacity-60" /></SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={4} className="z-[90] max-h-[320px] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-line bg-white shadow-xl animate-in fade-in-0">
+        <SelectPrimitive.Content position="popper" sideOffset={4} className="z-[90] max-h-[320px] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-line bg-card shadow-xl animate-in fade-in-0">
           <SelectPrimitive.Viewport className="p-1">
             {options.map((o) => (
               <SelectPrimitive.Item key={o.value} value={o.value} className="relative flex cursor-pointer select-none items-center rounded py-1.5 pl-7 pr-2 text-[13px] text-navy outline-none data-[highlighted]:bg-bg">
@@ -92,7 +92,7 @@ export const DropdownMenuTrigger = DropdownPrimitive.Trigger;
 export function DropdownMenuContent({ className, align = 'end', ...props }: React.ComponentPropsWithoutRef<typeof DropdownPrimitive.Content>) {
   return (
     <DropdownPrimitive.Portal>
-      <DropdownPrimitive.Content align={align} sideOffset={6} className={cn('z-[70] min-w-[180px] rounded-md border border-line bg-white p-1 shadow-xl animate-in fade-in-0 zoom-in-95', className)} {...props} />
+      <DropdownPrimitive.Content align={align} sideOffset={6} className={cn('z-[70] min-w-[180px] rounded-md border border-line bg-card p-1 shadow-xl animate-in fade-in-0 zoom-in-95', className)} {...props} />
     </DropdownPrimitive.Portal>
   );
 }

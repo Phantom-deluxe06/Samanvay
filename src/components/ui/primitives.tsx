@@ -14,19 +14,19 @@ import { cn } from '@/lib/utils';
 
 // ───────────── Button ─────────────
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'btn-civic inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium transition-[background-color,color,transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-brand-blue text-white hover:bg-[#155ca3]',
-        navy: 'bg-navy text-white hover:bg-navy-2',
-        saffron: 'bg-brand-saffron text-navy hover:bg-[#e48d26] font-semibold',
-        outline: 'border border-line bg-white text-navy hover:bg-bg',
+        default: 'bg-brand-blue text-white hover:bg-[#1E2766] hover:-translate-y-px hover:shadow-[0_8px_20px_-10px_rgba(38,48,122,.7)]',
+        navy: 'bg-navy text-white hover:bg-navy-2 hover:-translate-y-px hover:shadow-[0_8px_20px_-10px_rgba(27,31,59,.7)]',
+        saffron: 'bg-brand-saffron text-white hover:bg-[#9a4708] font-semibold hover:-translate-y-px',
+        outline: 'border border-line bg-card text-navy hover:border-navy/30 hover:bg-ivory',
         ghost: 'text-navy hover:bg-bg',
         danger: 'bg-brand-red text-white hover:bg-[#a53125]',
         link: 'text-brand-blue underline-offset-4 hover:underline px-0 h-auto',
       },
-      size: { default: 'h-9 px-3.5', sm: 'h-8 px-2.5 text-xs', lg: 'h-10 px-5', icon: 'h-9 w-9' },
+      size: { default: 'h-9 px-4', sm: 'h-8 px-3 text-xs', lg: 'h-11 px-6 text-sm', icon: 'h-9 w-9' },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },
@@ -42,7 +42,7 @@ Button.displayName = 'Button';
 
 // ───────────── Card ─────────────
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-card border border-line bg-white', className)} {...props} />;
+  return <div className={cn('rounded-card border border-line bg-card shadow-[0_1px_0_rgba(27,31,59,.03),0_10px_30px_-24px_rgba(27,31,59,.35)]', className)} {...props} />;
 }
 export function CardHeader({ className, title, action, subtitle }: { className?: string; title: React.ReactNode; action?: React.ReactNode; subtitle?: React.ReactNode }) {
   return (
@@ -63,7 +63,7 @@ export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input
     ref={ref}
-    className={cn('h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-navy placeholder:text-[#8796AB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:opacity-60', className)}
+    className={cn('h-9 w-full rounded-lg border border-line bg-card px-3 text-[13px] text-navy placeholder:text-[#9A95A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:opacity-60', className)}
     {...props}
   />
 ));
@@ -72,7 +72,7 @@ Input.displayName = 'Input';
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...props }, ref) => (
   <textarea
     ref={ref}
-    className={cn('min-h-[80px] w-full rounded-md border border-line bg-white px-3 py-2 text-[13px] text-navy placeholder:text-[#8796AB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue', className)}
+    className={cn('min-h-[80px] w-full rounded-lg border border-line bg-card px-3 py-2 text-[13px] text-navy placeholder:text-[#9A95A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue', className)}
     {...props}
   />
 ));
@@ -86,7 +86,7 @@ Label.displayName = 'Label';
 export const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>>(({ className, ...props }, ref) => (
   <CheckboxPrimitive.Root
     ref={ref}
-    className={cn('peer h-4 w-4 shrink-0 rounded border border-[#9AA9BF] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=checked]:border-brand-blue data-[state=checked]:bg-brand-blue data-[state=checked]:text-white data-[state=indeterminate]:bg-brand-blue', className)}
+    className={cn('peer h-4 w-4 shrink-0 rounded border border-[#9AA9BF] bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=checked]:border-brand-blue data-[state=checked]:bg-brand-blue data-[state=checked]:text-white data-[state=indeterminate]:bg-brand-blue', className)}
     {...props}
   >
     <CheckboxPrimitive.Indicator className="flex items-center justify-center">
@@ -99,20 +99,20 @@ Checkbox.displayName = 'Checkbox';
 export const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitive.Root>, React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>>(({ className, ...props }, ref) => (
   <SwitchPrimitive.Root
     ref={ref}
-    className={cn('inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-[#C3CEDD] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=checked]:bg-brand-blue', className)}
+    className={cn('inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-[#D9D0BC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=checked]:bg-brand-blue', className)}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
+    <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 rounded-full bg-card shadow transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = 'Switch';
 
 export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>>(({ className, ...props }, ref) => (
   <SliderPrimitive.Root ref={ref} className={cn('relative flex w-full touch-none select-none items-center', className)} {...props}>
-    <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#D6DFEB]">
+    <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#E7E1D2]">
       <SliderPrimitive.Range className="absolute h-full bg-brand-blue" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb aria-label="Value" className="block h-4 w-4 rounded-full border-2 border-brand-blue bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" />
+    <SliderPrimitive.Thumb aria-label="Value" className="block h-4 w-4 rounded-full border-2 border-brand-blue bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" />
   </SliderPrimitive.Root>
 ));
 Slider.displayName = 'Slider';
@@ -120,7 +120,7 @@ Slider.displayName = 'Slider';
 // ───────────── Tabs ─────────────
 export const Tabs = TabsPrimitive.Root;
 export const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>>(({ className, ...props }, ref) => (
-  <TabsPrimitive.List ref={ref} className={cn('inline-flex flex-wrap items-center gap-1 rounded-lg border border-line bg-white p-1', className)} {...props} />
+  <TabsPrimitive.List ref={ref} className={cn('inline-flex flex-wrap items-center gap-1 rounded-lg border border-line bg-card p-1', className)} {...props} />
 ));
 TabsList.displayName = 'TabsList';
 export const TabsTrigger = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Trigger>, React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>>(({ className, ...props }, ref) => (
@@ -158,7 +158,7 @@ export const PopoverContent = React.forwardRef<React.ElementRef<typeof PopoverPr
       ref={ref}
       align={align}
       sideOffset={sideOffset}
-      className={cn('z-[70] rounded-card border border-line bg-white shadow-xl outline-none animate-in fade-in-0 zoom-in-95', className)}
+      className={cn('z-[70] rounded-card border border-line bg-card shadow-xl outline-none animate-in fade-in-0 zoom-in-95', className)}
       {...props}
     />
   </PopoverPrimitive.Portal>
@@ -167,5 +167,5 @@ PopoverContent.displayName = 'PopoverContent';
 
 // ───────────── Skeleton ─────────────
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-md bg-[#E1E8F1]', className)} />;
+  return <div aria-hidden className={cn('animate-pulse rounded-md bg-[#EFE9DC]', className)} />;
 }

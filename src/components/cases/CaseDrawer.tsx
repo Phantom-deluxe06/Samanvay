@@ -19,14 +19,14 @@ function Body({ id }: { id: string }) {
         <StatusPill status={c.status} overdue={c.overdue} />
         <SlaBadge daysLeft={c.daysLeft} disposed={c.status === 'Disposed'} />
       </div>
-      <dl className="grid grid-cols-2 gap-3 rounded-card border border-line bg-white p-4 text-[13px]">
+      <dl className="grid grid-cols-2 gap-3 rounded-card border border-line bg-card p-4 text-[13px]">
         <div><dt className="text-xs text-muted">Received</dt><dd className="font-medium">{fmtDate(c.receivedAt)}</dd></div>
         <div><dt className="text-xs text-muted">Officer</dt><dd className="font-medium">{c.officer}</dd></div>
         <div><dt className="text-xs text-muted">Category</dt><dd className="font-medium">{c.category}</dd></div>
         <div><dt className="text-xs text-muted">Expected disposal</dt><dd className="font-medium">{fmtDate(c.expectedDisposal)}</dd></div>
         <div className="col-span-2"><dt className="text-xs text-muted">Description</dt><dd className="mt-0.5">{c.description}</dd></div>
       </dl>
-      <div className="rounded-card border border-line bg-white p-4">
+      <div className="rounded-card border border-line bg-card p-4">
         <div className="text-xs text-muted">Institution as written</div>
         <div className="font-semibold">“{c.rawInstitutionText}”</div>
         <div className="mt-2 text-xs text-muted">Matched to</div>
@@ -34,7 +34,7 @@ function Body({ id }: { id: string }) {
         <ConfidenceBar value={c.match.confidence} className="mt-2" />
         <ReasonChips reasons={c.match.reasons} className="mt-2" />
       </div>
-      <div className="rounded-card border border-line bg-white p-4">
+      <div className="rounded-card border border-line bg-card p-4">
         <div className="mb-2 text-sm font-semibold">Latest actions</div>
         <ul className="space-y-1.5 text-xs">
           {c.actions.slice(-4).reverse().map((a) => (

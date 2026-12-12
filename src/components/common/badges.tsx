@@ -21,9 +21,9 @@ const STATUS_STYLE: Record<string, [string, string]> = {
   Overdue: ['#FBE1DE', '#C0392B'],
   'Under process': ['#FFF1D6', '#A36A00'],
   'Inquiry initiated': ['#FFF1D6', '#A36A00'],
-  Received: ['#EEF2F7', '#33435A'],
+  Received: ['#F6F1E6', '#33435A'],
   Disposed: ['#DFF3E6', '#1E8449'],
-  Transferred: ['#E3ECFA', '#1F4B8A'],
+  Transferred: ['#E3ECFA', '#26307A'],
   Escalated: ['#C0392B', '#FFFFFF'],
 };
 
@@ -60,7 +60,7 @@ export function confidenceColor(c: number, threshold = 85) {
 export function ConfidenceBar({ value, threshold = 85, className, showLabel = true }: { value: number; threshold?: number; className?: string; showLabel?: boolean }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[#E1E8F1]" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label="Match confidence">
+      <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[#EFE9DC]" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label="Match confidence">
         <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${value}%`, background: confidenceColor(value, threshold) }} />
         <div className="absolute inset-y-0 w-px bg-navy/40" style={{ left: `${threshold}%` }} title={`Auto-link threshold ${threshold}%`} />
       </div>
@@ -73,7 +73,7 @@ export function ReasonChips({ reasons, className }: { reasons: string[]; classNa
   return (
     <div className={cn('flex flex-wrap gap-1', className)}>
       {reasons.map((r) => (
-        <span key={r} className={cn('rounded-md border px-1.5 py-0.5 text-[11px] leading-4', r.startsWith('Look-alike') || r.startsWith('City differs') ? 'border-[#F5C8A0] bg-[#FFF4E5] text-[#A35A0A]' : 'border-line bg-[#F5F8FC] text-[#33435A]')}>
+        <span key={r} className={cn('rounded-md border px-1.5 py-0.5 text-[11px] leading-4', r.startsWith('Look-alike') || r.startsWith('City differs') ? 'border-[#F5C8A0] bg-[#FDF1E2] text-[#A35A0A]' : 'border-line bg-[#F5F8FC] text-[#33435A]')}>
           {r}
         </span>
       ))}
@@ -112,17 +112,17 @@ export function RiskBadge({ risk, size = 'sm' }: { risk: RiskBreakdown; size?: '
 
 export function LevelBadge({ level }: { level: Cluster['level'] }) {
   return level === 'L1-institution' ? (
-    <span className={cn(pill, 'bg-[#FFF4E5] text-[#A35A0A] ring-1 ring-brand-saffron')}>L1 · institution</span>
+    <span className={cn(pill, 'bg-[#FDF1E2] text-[#A35A0A] ring-1 ring-brand-saffron')}>L1 · institution</span>
   ) : (
     <span className={cn(pill, 'bg-[#EFE9F7] text-[#7A5CA8] ring-1 ring-[#C9B8E3]')}>L2 · same issue</span>
   );
 }
 
 const CLUSTER_STATUS: Record<Cluster['status'], [string, string]> = {
-  Open: ['#FFF4E5', '#A35A0A'],
-  Coordinating: ['#E3ECFA', '#1F4B8A'],
+  Open: ['#FDF1E2', '#A35A0A'],
+  Coordinating: ['#E3ECFA', '#26307A'],
   Resolved: ['#DFF3E6', '#1E8449'],
-  Dismissed: ['#EEF2F7', '#5B6B82'],
+  Dismissed: ['#F6F1E6', '#6B6878'],
 };
 export function ClusterStatusPill({ status }: { status: Cluster['status'] }) {
   const [bg, fg] = CLUSTER_STATUS[status];

@@ -28,7 +28,7 @@ export function SearchButton() {
     >
       <Search className="h-4 w-4 shrink-0" />
       <span className="hidden flex-1 truncate md:inline">Search institution, alias, AICTE ID, case ID…</span>
-      <kbd className="ml-auto hidden rounded border border-line bg-white px-1.5 text-[10px] font-semibold text-muted md:inline">Ctrl K</kbd>
+      <kbd className="ml-auto hidden rounded border border-line bg-card px-1.5 text-[10px] font-semibold text-muted md:inline">Ctrl K</kbd>
     </button>
   );
 }
@@ -63,13 +63,13 @@ export function CommandPalette() {
     <DialogPrimitive.Root open={open} onOpenChange={setPalette}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-navy/40" />
-        <DialogPrimitive.Content className="fixed left-1/2 top-[12vh] z-[60] w-[640px] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-card border border-line bg-white shadow-2xl animate-pop-in focus:outline-none">
+        <DialogPrimitive.Content className="fixed left-1/2 top-[12vh] z-[60] w-[640px] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-card border border-line bg-card shadow-2xl animate-pop-in focus:outline-none">
           <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">Search institutions, aliases, AICTE IDs and case IDs</DialogPrimitive.Description>
           <Command shouldFilter={false} label="Global search">
             <div className="flex items-center gap-2 border-b border-line px-4">
               <Search className="h-4 w-4 text-muted" />
-              <Command.Input value={q} onValueChange={setQ} autoFocus placeholder="Type an institution, alias (e.g. SVIT), AICTE ID or case ID…" className="h-12 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-[#8796AB]" />
+              <Command.Input value={q} onValueChange={setQ} autoFocus placeholder="Type an institution, alias (e.g. SVIT), AICTE ID or case ID…" className="h-12 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-[#9A95A3]" />
               <kbd className="rounded border border-line px-1.5 text-[10px] text-muted">Esc</kbd>
             </div>
             <Command.List className="scrollbar-thin max-h-[420px] overflow-y-auto p-2">

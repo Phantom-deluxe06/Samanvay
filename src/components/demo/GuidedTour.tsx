@@ -209,7 +209,7 @@ export function GuidedTour() {
       <div
         role="dialog"
         aria-label="Guided demo"
-        className="fixed bottom-4 left-4 z-[150] w-[340px] max-w-[calc(100vw-32px)] rounded-card border-2 border-brand-saffron bg-white p-4 shadow-2xl animate-pop-in"
+        className="fixed bottom-4 left-4 z-[150] w-[340px] max-w-[calc(100vw-32px)] rounded-card border-2 border-brand-saffron bg-card p-4 shadow-2xl animate-pop-in"
         style={{ pointerEvents: 'auto' }}
         onPointerDown={(e) => e.stopPropagation()}
       >

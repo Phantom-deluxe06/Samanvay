@@ -79,7 +79,7 @@ export function buildOverview(cases: Case[], clusters: Cluster[], institutions: 
   };
 }
 
-const C = { blue: '#1A6FC4', green: '#1E8449', red: '#C0392B', saffron: '#F39C34', navy: '#0F2A52', amber: '#D68910', purple: '#7A5CA8' };
+const C = { blue: '#26307A', green: '#1E8449', red: '#C0392B', saffron: '#B45309', navy: '#1B1F3B', amber: '#D68910', purple: '#7A5CA8' };
 
 export function buildReport(type: ReportType, cases: Case[], clusters: Cluster[], institutions: Institution[], now: Date, regionOf: (c: Case) => Region | undefined): Report {
   const t = now.getTime();

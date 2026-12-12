@@ -29,6 +29,14 @@ export function useCluster(id: string) {
   const scope = useScope();
   return useQuery({ queryKey: ['cluster', scope, id], queryFn: () => api.getCluster(id), retry: false, enabled: !!id });
 }
+export function useTrusts() {
+  const scope = useScope();
+  return useQuery({ queryKey: ['trusts', scope], queryFn: () => api.listTrusts() });
+}
+export function useTrust(id: string) {
+  const scope = useScope();
+  return useQuery({ queryKey: ['trust', scope, id], queryFn: () => api.getTrust(id), retry: false, enabled: !!id });
+}
 export function useInstitutions(q?: string, enabled = true) {
   const scope = useScope();
   return useQuery({ queryKey: ['institutions', scope, q ?? ''], queryFn: () => api.listInstitutions(q), placeholderData: keepPreviousData, enabled });

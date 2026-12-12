@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Sparkles, ArrowRight } from 'lucide-react';
 import { useInstitution } from '@/api/hooks';
 import type { HistoryItem } from '@/api/types';
 import { caseHref, fmtDateTime } from '@/lib/utils';
@@ -14,14 +14,14 @@ import { ColumnChart, DonutChart } from '@/components/charts/Charts';
 import { caseColumns } from '@/components/cases/caseColumns';
 
 const DOT: Record<HistoryItem['kind'], { color: string; label: string }> = {
-  action: { color: '#1A6FC4', label: 'Officer action' },
-  alert: { color: '#F39C34', label: 'System alert' },
+  action: { color: '#26307A', label: 'Officer action' },
+  alert: { color: '#B45309', label: 'System alert' },
   escalation: { color: '#C0392B', label: 'Escalation' },
 };
 
 function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-card border border-line bg-white p-3">
+    <div className="rounded-card border border-line bg-card p-3">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-0.5 text-xl font-bold text-navy">{value}</div>
       {hint && <div className="text-[11px] text-muted">{hint}</div>}
@@ -85,7 +85,7 @@ export default function InstitutionPage() {
               {inst.risk.parts.map((p) => (
                 <li key={p.label}>
                   <div className="flex justify-between"><span className="text-muted">{p.label} ({p.value})</span><span className="font-semibold tabular-nums">+{p.points}</span></div>
-                  <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-[#E1E8F1]"><div className="h-full rounded-full bg-navy-2" style={{ width: `${Math.min(100, (p.points / 32) * 100)}%` }} /></div>
+                  <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-[#EFE9DC]"><div className="h-full rounded-full bg-navy-2" style={{ width: `${Math.min(100, (p.points / 32) * 100)}%` }} /></div>
                 </li>
               ))}
             </ul>
@@ -100,9 +100,34 @@ export default function InstitutionPage() {
         </Card>
         <Card>
           <CardHeader title="Cases per month" subtitle="Last 12 months, by date received" />
-          <CardBody><ColumnChart data={inst.monthly} xKey="month" series={[{ key: 'count', label: 'Cases received', color: '#1A6FC4' }]} height={200} thinTicks /></CardBody>
+          <CardBody><ColumnChart data={inst.monthly} xKey="month" series={[{ key: 'count', label: 'Cases received', color: '#26307A' }]} height={200} thinTicks /></CardBody>
         </Card>
       </div>
+
+      {inst.trust && (
+        <Card className="mb-4 overflow-hidden" data-tour="managed-by">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[linear-gradient(120deg,#fbf8f1,#f3ecdc)] px-4 py-3">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-saffron">Managed by</div>
+              <div className="font-display text-lg font-semibold text-navy">{inst.trust.name}</div>
+              <div className="text-xs text-muted">Chair {inst.trust.chairman} · {inst.trust.trustId}</div>
+            </div>
+            {inst.trust.signal ? (
+              <Link href={`/trusts/${inst.trust.trustId}`} className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5">Follow the trust (L3) <ArrowRight className="h-3.5 w-3.5" /></Link>
+            ) : <span className="text-xs text-muted">No open cases at its other colleges</span>}
+          </div>
+          {inst.trust.otherColleges.length > 0 && (
+            <ul className="divide-y divide-line">
+              {inst.trust.otherColleges.map((c) => (
+                <li key={c.aicteId} className="flex items-center justify-between gap-2 px-4 py-2 text-[13px]">
+                  <Link href={`/institutions/${encodeURIComponent(c.aicteId)}`} className="min-w-0 truncate font-medium text-brand-blue hover:underline">{c.name}</Link>
+                  <span className="shrink-0 text-xs text-muted">{c.region} · <strong className={c.openCases ? 'text-navy' : ''}>{c.openCases}</strong> open</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       {!!inst.clusters.length && (
         <Card className="mb-4">

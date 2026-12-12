@@ -45,7 +45,7 @@ export function bureauKind(b: BureauCode): 'PGRC' | 'RB' | 'RO' | 'OTHER' {
 
 /** Pill colours: [background, text]. */
 export const BUREAU_COLORS: Record<'PGRC' | 'RB' | 'RO' | 'OTHER', [string, string]> = {
-  PGRC: ['#E3ECFA', '#1F4B8A'],
+  PGRC: ['#E3ECFA', '#26307A'],
   RB: ['#FDEBD8', '#A35A0A'],
   RO: ['#E4F4EA', '#1E8449'],
   OTHER: ['#EFE9F7', '#7A5CA8'],
@@ -53,7 +53,7 @@ export const BUREAU_COLORS: Record<'PGRC' | 'RB' | 'RO' | 'OTHER', [string, stri
 
 /** Solid colours for graph nodes / charts. */
 export const BUREAU_SOLID: Record<'PGRC' | 'RB' | 'RO' | 'OTHER', string> = {
-  PGRC: '#1A6FC4', RB: '#E67E22', RO: '#1E8449', OTHER: '#7A5CA8',
+  PGRC: '#3B4BC8', RB: '#C2621A', RO: '#2F7D4F', OTHER: '#7A5CA8',
 };
 
 export const CATEGORIES: Category[] = [

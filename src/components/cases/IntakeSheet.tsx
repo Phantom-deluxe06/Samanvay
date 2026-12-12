@@ -10,7 +10,6 @@ import { useCreateCase, useSettings } from '@/api/hooks';
 import { BUREAUS, BUREAU_NAMES, CATEGORIES, ROLES, REGION_TO_BUREAU } from '@/lib/constants';
 import type { BureauCode, Category, MatchResult } from '@/lib/types';
 import { caseHref, cn } from '@/lib/utils';
-import { suggestCategory } from '@/engine/classify';
 import { useDemo } from '@/store/demo';
 import { useSession } from '@/store/session';
 import { Button, Input, Textarea } from '@/components/ui/primitives';
@@ -62,7 +61,7 @@ function MatchPanel({ raw, aicteId, city, threshold }: { raw: string; aicteId: s
   const alts = result?.candidates?.slice(1, 3) ?? [];
   const linked = !!result?.aicteId;
   return (
-    <div className="rounded-card border border-line bg-white" data-tour="live-match" aria-live="polite">
+    <div className="rounded-card border border-line bg-card" data-tour="live-match" aria-live="polite">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <span className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="h-4 w-4 text-brand-saffron" /> Live institution match</span>
         {loading && <Loader2 className="h-4 w-4 animate-spin text-muted" aria-label="Matching" />}
@@ -174,7 +173,7 @@ export function IntakeSheet() {
         ) : (
           <form onSubmit={onSubmit} className="grid gap-5 p-5 lg:grid-cols-[1fr_340px]" noValidate>
             <div className="space-y-4">
-              <section className="space-y-3 rounded-card border border-line bg-white p-4">
+              <section className="space-y-3 rounded-card border border-line bg-card p-4">
                 <h3 className="text-sm font-semibold">Institution & complaint</h3>
                 <Field label="Institution — exactly as written by the complainant" htmlFor="raw" error={errors.rawInstitutionText?.message}>
                   <Input id="raw" autoFocus placeholder="e.g. SVIT Engg Clg, Chennai" {...register('rawInstitutionText')} data-tour="intake-institution" />
@@ -197,10 +196,11 @@ export function IntakeSheet() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => {
-                      const s = suggestCategory(watch('description'));
+                    onClick={async () => {
+                      const s = await api.suggestCategory(watch('description') ?? '');
                       setValue('category', s.category, { shouldValidate: true });
-                      setSuggestHits(s.hits);
+                      const why = s.method === 'keywords' ? s.evidence : [`${s.method === 'minilm' ? 'MiniLM classifier' : 'trained classifier'} ${Math.round(s.confidence * 100)}% sure`, ...s.alternatives.slice(0, 1).map((a) => `next: ${a.category} ${Math.round(a.confidence * 100)}%`)];
+                      setSuggestHits(why);
                     }}
                   >
                     <Wand2 /> Suggest
@@ -214,7 +214,7 @@ export function IntakeSheet() {
                   </label>
                 </Field>
               </section>
-              <section className="space-y-3 rounded-card border border-line bg-white p-4">
+              <section className="space-y-3 rounded-card border border-line bg-card p-4">
                 <h3 className="text-sm font-semibold">Complainant</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Bureau / Cell" hint={ownBureau ? 'Prefilled from your role' : undefined}>

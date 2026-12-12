@@ -5,25 +5,33 @@ import { matchInstitution } from '@/engine/match';
 import { isOpen, leadReason } from '@/engine/overlap';
 import { issueSimilarity } from '@/engine/similarity';
 import { riskScore } from '@/engine/risk';
+import { detectTrustOverlaps, type TrustSignal } from '@/engine/angles';
 import { getDb, resetDb, type Db } from '@/mock/db';
+import { suggestCategory as keywordCategory } from '@/engine/classify';
 import { maskEmail, maskPhone } from '@/mock/messiness';
 import { nextActionFor } from '@/mock/seed';
 import { applyOverviewFilters, buildOverview, buildReport, institutionRows, monthKeys } from './analytics';
 import type {
   AuditFilters, CaseActionInput, CaseFilters, CaseMutationResult, CasePatch, CaseView, ClusterDecision, ClusterView, Counts,
   CreateCaseInput, HistoryItem, InstitutionDetail, InstitutionRow, ModelQuality, NewInstitutionInput, Overview, OverviewFilters,
-  QueueItem, Report, ReportType, SamanvayApi, SlaEscalation, SlaSummary,
+  QueueItem, Report, ReportType, SamanvayApi, SlaEscalation, SlaSummary, TrustCaseRef, TrustCollege, TrustSummary, TrustView,
+  InstitutionTrust, CategorySuggestion,
 } from './types';
 
 const DAY = 86_400_000;
 
 export class ApiError extends Error {
-  constructor(message: string, public status: 403 | 404 | 400 = 400) {
+  constructor(message: string, public status: 400 | 401 | 403 | 404 | 409 | 429 | 500 = 400) {
     super(message);
   }
 }
 
-const delay = (min = 150, max = 400) => new Promise((r) => setTimeout(r, min + Math.random() * (max - min)));
+/** Simulated network latency, only in the in-browser demo mode. */
+const delay = (min = 150, max = 400) => (typeof window === 'undefined' ? Promise.resolve() : new Promise((r) => setTimeout(r, min + Math.random() * (max - min))));
+
+/** Where the API gets its database from: the browser demo store, or the server's PostgreSQL-backed store. */
+export interface DbProvider { get(): Promise<Db>; reset(scenario: 'full' | 'demo'): Promise<Db> }
+const browserProvider: DbProvider = { get: getDb, reset: resetDb };
 
 function roleLabel(s: Session | null) {
   if (!s) return 'Anonymous';
@@ -32,7 +40,11 @@ function roleLabel(s: Session | null) {
 }
 
 export class MockApi implements SamanvayApi {
-  private session: Session | null = null;
+  protected session: Session | null = null;
+  constructor(protected provider: DbProvider = browserProvider) {}
+  protected db(): Promise<Db> {
+    return this.provider.get();
+  }
 
   setSession(session: Session | null) {
     this.session = session;
@@ -125,16 +137,87 @@ export class MockApi implements SamanvayApi {
     return db.audit({ actor: s.officer, role: roleLabel(s), action, target, detail });
   }
 
+
+  // ───────────── L3 trust helpers ─────────────
+  private trustCache: { version: number; signals: Map<string, TrustSignal> } | null = null;
+  /** L3 signals keyed by trust id, recomputed only when the data changed. */
+  private trustSignals(db: Db): Map<string, TrustSignal> {
+    if (this.trustCache?.version !== db.version) {
+      const signals = detectTrustOverlaps(db.state.cases, db.ext);
+      this.trustCache = { version: db.version, signals: new Map(signals.map((x) => [x.trust.trustId, x])) };
+    }
+    return this.trustCache.signals;
+  }
+  private trustSummary(sig: TrustSignal): TrustSummary {
+    return {
+      trustId: sig.trust.trustId, name: sig.trust.name, chairman: sig.trust.chairman,
+      collegesWithOpen: sig.colleges.length, openCases: sig.colleges.reduce((n, c) => n + c.openCases.length, 0),
+      bureaus: sig.bureaus, sharedCategories: sig.sharedCategories, blindSpot: sig.blindSpot, score: sig.score,
+    };
+  }
+  /** National roles see every trust; a bureau officer sees a trust once one of its open cases sits in their bureau. */
+  private canSeeTrust(db: Db, s: Session, trustId: string): boolean {
+    if (this.seesAll(s)) return true;
+    const b = this.bureauOf(s);
+    const t = db.ext.trusts.find((x) => x.trustId === trustId);
+    if (!b || !t) return false;
+    return t.institutionIds.some((id) => db.casesOf(id).some((c) => isOpen(c) && c.bureau === b));
+  }
+  private trustView(db: Db, s: Session, trustId: string): TrustView {
+    const t = db.ext.trusts.find((x) => x.trustId === trustId);
+    if (!t) throw new ApiError(`Trust ${trustId} not found`, 404);
+    const sig = this.trustSignals(db).get(trustId);
+    const now = db.now();
+    const nowT = now.getTime();
+    const rows = institutionRows(t.institutionIds.map((id) => db.instById.get(id)!).filter(Boolean), db.state.cases, now);
+    const colleges: TrustCollege[] = rows.map((r) => ({
+      aicteId: r.aicteId, name: r.name, city: r.city, region: r.region, openCases: r.openCases, totalCases: r.totalCases, bureaus: r.bureaus, risk: r.risk,
+    })).sort((a, b) => b.openCases - a.openCases);
+    const cases: TrustCaseRef[] = t.institutionIds.flatMap((id) => db.casesOf(id)).filter(isOpen).map((c) => {
+      const daysLeft = Math.ceil((new Date(c.expectedDisposal).getTime() - nowT) / DAY);
+      return {
+        caseId: c.caseId, aicteId: c.match.aicteId!, bureau: c.bureau, category: c.category, status: c.status,
+        receivedAt: c.receivedAt, daysLeft, overdue: daysLeft < 0, canOpen: this.canSeeCase(db, s, c),
+      };
+    }).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+    const b = this.bureauOf(s);
+    const base: TrustSummary = sig ? this.trustSummary(sig) : {
+      trustId: t.trustId, name: t.name, chairman: t.chairman, collegesWithOpen: colleges.filter((c) => c.openCases).length,
+      openCases: cases.length, bureaus: [...new Set(cases.map((c) => c.bureau))].sort(), sharedCategories: [], blindSpot: false, score: 0,
+    };
+    return {
+      ...base,
+      signal: !!sig,
+      reasons: sig?.reasons ?? [],
+      colleges,
+      cases,
+      involvesMyBureau: !!b && cases.some((c) => c.bureau === b),
+    };
+  }
+  private institutionTrust(db: Db, aicteId: string): InstitutionTrust | undefined {
+    const tid = db.ext.trustOf[aicteId];
+    const t = tid ? db.ext.trusts.find((x) => x.trustId === tid) : undefined;
+    if (!t) return undefined;
+    return {
+      trustId: t.trustId, name: t.name, chairman: t.chairman,
+      otherColleges: t.institutionIds.filter((id) => id !== aicteId).map((id) => {
+        const i = db.instById.get(id)!;
+        return { aicteId: id, name: i.name, region: i.region, openCases: db.casesOf(id).filter(isOpen).length };
+      }),
+      signal: this.trustSignals(db).has(t.trustId),
+    };
+  }
+
   // ───────────── session ─────────────
   async logRoleSwitch(session: Session) {
-    const db = await getDb();
+    const db = await this.db();
     await db.audit({ actor: session.officer, role: roleLabel(session), action: 'Role switched', target: 'session', detail: `Signed in as ${roleLabel(session)}` });
   }
 
   // ───────────── cases ─────────────
   async listCases(f: CaseFilters = {}): Promise<CaseView[]> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const q = f.q?.trim().toLowerCase();
     const now = db.now().getTime();
@@ -169,7 +252,7 @@ export class MockApi implements SamanvayApi {
 
   async getCase(id: string): Promise<CaseView> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, id);
     if (!this.canSeeCase(db, s, c)) {
@@ -186,14 +269,14 @@ export class MockApi implements SamanvayApi {
 
   async previewMatch(raw: string, opts: { aicteId?: string; city?: string } = {}): Promise<MatchResult> {
     // Kept instant on purpose (live typing). The backend endpoint would be POST /match/preview.
-    const db = await getDb();
+    const db = await this.db();
     const text = [raw, opts.aicteId ? `(AICTE ID ${opts.aicteId})` : '', opts.city ? `, ${opts.city}` : ''].join(' ');
     return matchInstitution(text, db.index, { threshold: db.state.settings.matchThreshold });
   }
 
   async createCase(input: CreateCaseInput): Promise<CaseMutationResult> {
     await delay(250, 450);
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     this.assertWrite(s);
     const own = this.bureauOf(s);
@@ -230,8 +313,51 @@ export class MockApi implements SamanvayApi {
     } else {
       db.notify({ kind: 'match', title: `${c.caseId} needs institution confirmation`, body: `“${c.rawInstitutionText}” · best guess ${match.candidates?.[0]?.name ?? '—'} (${match.confidence}%)`, href: '/needs-confirmation', bureau: c.bureau });
     }
-    const overlap = match.aicteId ? await this.runOverlap(db, s, c) : null;
+    let overlap = match.aicteId ? await this.runOverlap(db, s, c) : null;
+    if (match.aicteId) {
+      const trust = await this.runTrustCheck(db, c);
+      if (trust && overlap) overlap = { ...overlap, trust };
+    }
     return { case: this.view(db, s, c), overlap };
+  }
+
+  /** L3: after a case links to a college, check whether other colleges of the same trust have open cases. */
+  private async runTrustCheck(db: Db, c: Case): Promise<TrustSummary | undefined> {
+    const tid = db.ext.trustOf[c.match.aicteId!];
+    if (!tid) return undefined;
+    db.changed();
+    const sig = this.trustSignals(db).get(tid);
+    if (!sig) return undefined;
+    const others = sig.colleges.filter((x) => x.aicteId !== c.match.aicteId);
+    if (!others.length) return undefined;
+    const summary = this.trustSummary(sig);
+    for (const b of sig.bureaus) {
+      db.notify({
+        kind: 'overlap', title: 'Same trust, other colleges (L3)',
+        body: `${sig.trust.name} · ${summary.collegesWithOpen} colleges · ${summary.openCases} open cases across ${sig.bureaus.map((x) => BUREAU_SHORT[x]).join(', ')}`,
+        href: `/trusts/${tid}`, bureau: b,
+      });
+    }
+    await db.audit({ actor: 'System · overlap engine', role: 'System', action: 'Trust link detected (L3)', target: tid, detail: `${sig.trust.name} · ${sig.colleges.map((x) => x.aicteId).join(', ')} · triggered by ${c.caseId}` });
+    return summary;
+  }
+
+  // ───────────── trusts (L3) ─────────────
+  async listTrusts(): Promise<TrustView[]> {
+    await delay();
+    const db = await this.db();
+    const s = this.s();
+    return [...this.trustSignals(db).keys()].filter((id) => this.canSeeTrust(db, s, id)).map((id) => this.trustView(db, s, id)).sort((a, b) => b.score - a.score || b.openCases - a.openCases);
+  }
+
+  async getTrust(id: string): Promise<TrustView> {
+    await delay();
+    const db = await this.db();
+    const s = this.s();
+    if (!db.ext.trusts.some((t) => t.trustId === id)) throw new ApiError(`Trust ${id} not found`, 404);
+    if (!this.canSeeTrust(db, s, id)) throw new ApiError('None of this trust’s open cases is with your bureau', 403);
+    await this.auditAs(db, s, 'Trust view opened', id);
+    return this.trustView(db, s, id);
   }
 
   /** Run cluster sync after a case got (re)linked and raise alerts for everyone involved. */
@@ -273,7 +399,7 @@ export class MockApi implements SamanvayApi {
 
   async updateCase(id: string, patch: CasePatch): Promise<CaseView> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, id);
     if (!this.canEdit(s, c)) throw new ApiError('You cannot edit this case', 403);
@@ -289,7 +415,7 @@ export class MockApi implements SamanvayApi {
 
   async addAction(id: string, a: CaseActionInput): Promise<CaseMutationResult> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, id);
     if (a.type === 'note') {
@@ -357,7 +483,7 @@ export class MockApi implements SamanvayApi {
 
   async revealContact(id: string) {
     await delay(100, 200);
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, id);
     if (!this.canSeeCase(db, s, c)) throw new ApiError('Not allowed', 403);
@@ -401,14 +527,14 @@ export class MockApi implements SamanvayApi {
 
   async listClusters(): Promise<ClusterView[]> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     return db.state.clusters.filter((cl) => this.canSeeCluster(db, s, cl)).map((cl) => this.clusterView(db, s, cl)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   async getCluster(id: string): Promise<ClusterView> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const cl = db.state.clusters.find((c) => c.clusterId === id);
     if (!cl) throw new ApiError(`Cluster ${id} not found`, 404);
@@ -418,7 +544,7 @@ export class MockApi implements SamanvayApi {
 
   async decideCluster(id: string, d: ClusterDecision): Promise<ClusterView> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     this.assertWrite(s);
     const cl = db.state.clusters.find((c) => c.clusterId === id);
@@ -480,7 +606,7 @@ export class MockApi implements SamanvayApi {
   // ───────────── institutions & matching ─────────────
   async listInstitutions(q?: string): Promise<InstitutionRow[]> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     this.s();
     const qq = q?.trim().toLowerCase();
     const insts = qq ? db.state.institutions.filter((i) => [i.name, i.aicteId, i.city, ...i.aliases].join(' ').toLowerCase().includes(qq)) : db.state.institutions;
@@ -489,7 +615,7 @@ export class MockApi implements SamanvayApi {
 
   async getInstitution(id: string): Promise<InstitutionDetail> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const inst = db.instById.get(id);
     if (!inst) throw new ApiError(`Institution ${id} not found`, 404);
@@ -512,12 +638,13 @@ export class MockApi implements SamanvayApi {
       threeYearCount: cases.filter((c) => now.getTime() - new Date(c.receivedAt).getTime() < 3 * 365 * DAY).length,
       avgDisposalDays: disp.length ? Math.round(disp.reduce((a, b) => a + b, 0) / disp.length) : null,
       clusters: db.state.clusters.filter((cl) => cl.aicteId === id),
+      trust: this.institutionTrust(db, id),
     };
   }
 
   async createInstitution(input: NewInstitutionInput): Promise<Institution> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     this.assertWrite(s);
     const n = db.state.counters['NEWINST'] ?? 1;
@@ -533,7 +660,7 @@ export class MockApi implements SamanvayApi {
 
   async confirmMatch(caseId: string, aicteId: string): Promise<CaseMutationResult> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, caseId);
     if (!this.canEdit(s, c)) throw new ApiError('Only the bureau that owns this case can confirm its match', 403);
@@ -575,7 +702,7 @@ export class MockApi implements SamanvayApi {
 
   async unlinkMatch(caseId: string, reason: string): Promise<CaseView> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const c = this.getCaseOr404(db, caseId);
     if (!this.canEdit(s, c)) throw new ApiError('Only the bureau that owns this case can unlink it', 403);
@@ -589,7 +716,7 @@ export class MockApi implements SamanvayApi {
 
   async listQueue(): Promise<QueueItem[]> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     return this.visibleCases(db, s)
       .filter((c) => isOpen(c) && !c.match.aicteId && (this.seesAll(s) || c.bureau === this.bureauOf(s)))
@@ -602,16 +729,18 @@ export class MockApi implements SamanvayApi {
 
   async getOverview(f: OverviewFilters = {}): Promise<Overview> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const cases = applyOverviewFilters(this.scopedCases(db, s), f, this.regionOf(db));
     const clusters = db.state.clusters.filter((cl) => this.canSeeCluster(db, s, cl));
-    return buildOverview(cases, clusters, db.state.institutions, db.now(), this.regionOf(db), this.scopeLabel(s));
+    const ov = buildOverview(cases, clusters, db.state.institutions, db.now(), this.regionOf(db), this.scopeLabel(s));
+    ov.kpis.trustLinks = [...this.trustSignals(db).keys()].filter((id) => this.canSeeTrust(db, s, id)).length;
+    return ov;
   }
 
   async getReports(type: ReportType, f: OverviewFilters = {}): Promise<Report> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const cases = applyOverviewFilters(this.scopedCases(db, s), f, this.regionOf(db));
     const clusters = db.state.clusters.filter((cl) => this.canSeeCluster(db, s, cl));
@@ -623,7 +752,7 @@ export class MockApi implements SamanvayApi {
 
   async getModelQuality(): Promise<ModelQuality> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     this.s();
     const th = db.state.settings.matchThreshold;
     const key = `${th}|${db.state.institutions.length}|${db.state.cases.length}|${db.state.clusters.length}|${db.state.settings.l2Threshold}`;
@@ -667,7 +796,7 @@ export class MockApi implements SamanvayApi {
 
   async getSla(): Promise<SlaSummary> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const scoped = this.scopedCases(db, s);
     const views = scoped.filter(isOpen).map((c) => this.view(db, s, c));
@@ -694,7 +823,7 @@ export class MockApi implements SamanvayApi {
   // ───────────── audit ─────────────
   async listAudit(f: AuditFilters = {}): Promise<AuditEvent[]> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const q = f.q?.trim().toLowerCase();
     let ev = db.state.audit;
@@ -710,7 +839,7 @@ export class MockApi implements SamanvayApi {
 
   async verifyAudit() {
     await delay(300, 500);
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const res = await verifyChain(db.state.audit);
     await this.auditAs(db, s, 'Audit chain verified', 'audit-log', res.ok ? `Intact · ${res.checked} records` : `BROKEN at ${res.brokenAt?.id}`);
@@ -720,14 +849,14 @@ export class MockApi implements SamanvayApi {
   // ───────────── settings ─────────────
   async getSettings(): Promise<Settings> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     this.s();
     return structuredClone(db.state.settings);
   }
 
   async updateSettings(patch: Partial<Settings>): Promise<Settings> {
     await delay();
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     if (s.role !== 'ADMIN') throw new ApiError('Only the System Admin can change settings', 403);
     const before = db.state.settings;
@@ -759,35 +888,36 @@ export class MockApi implements SamanvayApi {
 
   async listNotifications(): Promise<AppNotification[]> {
     await delay(80, 160);
-    const db = await getDb();
+    const db = await this.db();
     return this.myNotifications(db, this.s()).slice(0, 60).map((n) => ({ ...n }));
   }
 
   async markNotificationsRead(ids?: string[]) {
-    const db = await getDb();
+    const db = await this.db();
     for (const n of this.myNotifications(db, this.s())) if (!ids || ids.includes(n.id)) n.read = true;
     db.changed();
   }
 
   async getCounts(): Promise<Counts> {
-    const db = await getDb();
+    const db = await this.db();
     const s = this.s();
     const overlaps = db.state.clusters.filter((cl) => cl.status === 'Open' && this.canSeeCluster(db, s, cl)).length;
     const own = this.bureauOf(s);
     const queue = db.state.cases.filter((c) => isOpen(c) && !c.match.aicteId && (this.seesAll(s) || c.bureau === own)).length;
     const unread = this.myNotifications(db, s).filter((n) => !n.read).length;
-    return { overlaps, queue, unread };
+    const trusts = [...this.trustSignals(db).keys()].filter((id) => this.canSeeTrust(db, s, id)).length;
+    return { overlaps, queue, unread, trusts };
   }
 
   // ───────────── demo ─────────────
   async getClock() {
-    const db = await getDb();
+    const db = await this.db();
     return { now: db.now().toISOString(), offsetDays: db.state.clockOffsetDays, scenario: db.state.scenario };
   }
 
   async advanceClock(days: number) {
     await delay(150, 250);
-    const db = await getDb();
+    const db = await this.db();
     db.state.clockOffsetDays += days;
     db.changed();
     const s = this.session;
@@ -797,9 +927,15 @@ export class MockApi implements SamanvayApi {
   }
 
   async resetDemo(scenario: 'full' | 'demo' = 'full') {
-    const db = await resetDb(scenario);
+    const db = await this.provider.reset(scenario);
     this.qualityCache = null;
     const s = this.session;
     if (s) await db.audit({ actor: s.officer, role: roleLabel(s), action: 'Demo data reset', target: 'database', detail: `Scenario: ${scenario}` });
+  }
+
+  /** Category suggestion for the intake form. The browser demo uses the keyword list; the server uses MiniLM. */
+  async suggestCategory(description: string): Promise<CategorySuggestion> {
+    const r = keywordCategory(description);
+    return { category: r.category, confidence: r.hits.length ? Math.min(0.9, 0.4 + r.hits.length * 0.15) : 0, alternatives: [], method: 'keywords', evidence: r.hits };
   }
 }

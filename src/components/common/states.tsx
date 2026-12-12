@@ -9,7 +9,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-title text-navy">{title}</h1>
+        <h1 className="font-display text-title text-navy">{title}</h1>
         {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -61,16 +61,16 @@ export function LoadingCards({ count = 3, className }: { count?: number; classNa
 }
 
 export function KpiCard({ label, value, tone = 'navy', hint, onClick, active }: { label: string; value: React.ReactNode; tone?: 'navy' | 'red' | 'green' | 'amber' | 'saffron' | 'blue'; hint?: string; onClick?: () => void; active?: boolean }) {
-  const color = { navy: '#0F2A52', red: '#C0392B', green: '#1E8449', amber: '#D68910', saffron: '#E67E22', blue: '#1A6FC4' }[tone];
+  const color = { navy: '#1B1F3B', red: '#B3261E', green: '#2F7D4F', amber: '#B7791F', saffron: '#B45309', blue: '#26307A' }[tone];
   const Comp = onClick ? 'button' : 'div';
   return (
     <Comp
       onClick={onClick}
-      className={cn('group rounded-card border border-line bg-white p-3.5 text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue', onClick && 'hover:shadow-md', active && 'ring-2 ring-brand-blue')}
-      style={{ borderTop: `3px solid ${color}` }}
+      className={cn('group relative overflow-hidden rounded-card border border-line bg-card p-4 text-left transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue', onClick && 'hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-20px_rgba(27,31,59,.5)]', active && 'ring-2 ring-brand-blue')}
     >
+      <span aria-hidden className="absolute left-4 top-0 h-[3px] w-8 rounded-b-full transition-all duration-300 group-hover:w-14" style={{ background: color }} />
       <div className="text-xs font-medium text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums" style={{ color }}>{value}</div>
+      <div className="mt-1 font-display text-[28px] font-semibold leading-tight tabular-nums" style={{ color }}>{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-muted group-hover:text-navy">{hint}</div>}
     </Comp>
   );
