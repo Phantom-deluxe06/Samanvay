@@ -39,7 +39,7 @@ function RegionTiles({ regions, onPick }: { regions: Overview['regions']; onPick
               role="listitem"
               onClick={() => onPick(r.region)}
               className={`${TILE_POS[r.region]} flex min-h-[64px] flex-col justify-between rounded-md p-2 text-left transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-saffron`}
-              style={{ background: RAMP[idx], color: dark ? '#FFFFFF' : '#0F2A52' }}
+              style={{ background: RAMP[idx], color: dark ? '#FFFFFF' : '#1B1F3B' }}
               aria-label={`${r.region}: ${r.open} open of ${r.total} cases`}
             >
               <span className="text-[11px] font-semibold leading-tight">{r.region}</span>
@@ -82,13 +82,14 @@ export default function OverviewPage() {
           </div>
         }
       />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <KpiCard label="Total cases" value={k ? k.total.toLocaleString('en-IN') : '…'} hint="Open register →" onClick={() => go('')} />
         <KpiCard label="Pending" value={k ? k.pending.toLocaleString('en-IN') : '…'} tone="amber" hint="Not yet disposed →" onClick={() => go('?status=Open')} />
         <KpiCard label="Under process" value={k ? k.underProcess.toLocaleString('en-IN') : '…'} tone="blue" hint="Incl. inquiries →" onClick={() => go('?status=Under%20process')} />
         <KpiCard label="Disposed" value={k ? k.disposed.toLocaleString('en-IN') : '…'} tone="green" hint="Closed with remarks →" onClick={() => go('?status=Disposed')} />
         <KpiCard label="Beyond SLA" value={k ? k.beyondSla.toLocaleString('en-IN') : '…'} tone="red" hint="Overdue, open →" onClick={() => go('?status=Overdue')} />
         <KpiCard label="Overlap clusters" value={k ? k.clusters : '…'} tone="saffron" hint="Open + coordinating →" onClick={() => router.push('/overlaps')} />
+        <KpiCard label="Trust links (L3)" value={k ? (k.trustLinks ?? 0) : '…'} tone="navy" hint="Same management, many colleges →" onClick={() => router.push('/trusts')} />
       </div>
 
       <div className="mb-4 grid gap-4 xl:grid-cols-3">
@@ -101,7 +102,7 @@ export default function OverviewPage() {
                 labelKey="label"
                 valueKey="open"
                 valueLabel="Open cases"
-                color="#1F4B8A"
+                color="#26307A"
                 onClick={seesAll ? (row) => go(`?bureau=${row.bureau}&status=Open`) : undefined}
               />
             )}
@@ -111,7 +112,7 @@ export default function OverviewPage() {
           <CardHeader title="Pending case ageing" subtitle="Days since receipt, open cases" />
           <CardBody>
             {isLoading || !data ? <Skeleton className="h-56" /> : (
-              <ColumnChart data={data.ageing} xKey="bucket" series={[{ key: 'count', label: 'Pending cases', color: '#1E8449' }]} barColors={['#1E8449', '#D68910', '#E67E22', '#C0392B']} showValues height={230} />
+              <ColumnChart data={data.ageing} xKey="bucket" series={[{ key: 'count', label: 'Pending cases', color: '#1E8449' }]} barColors={['#1E8449', '#D68910', '#C2621A', '#C0392B']} showValues height={230} />
             )}
           </CardBody>
         </Card>
@@ -155,7 +156,7 @@ export default function OverviewPage() {
           <CardHeader title="Monthly trend" subtitle="Cases received vs disposed, last 9 months" />
           <CardBody>
             {isLoading || !data ? <Skeleton className="h-60" /> : (
-              <LineTrendChart data={data.trend} xKey="month" series={[{ key: 'received', label: 'Received', color: '#1A6FC4' }, { key: 'disposed', label: 'Disposed', color: '#1E8449' }]} height={260} />
+              <LineTrendChart data={data.trend} xKey="month" series={[{ key: 'received', label: 'Received', color: '#26307A' }, { key: 'disposed', label: 'Disposed', color: '#1E8449' }]} height={260} />
             )}
           </CardBody>
         </Card>

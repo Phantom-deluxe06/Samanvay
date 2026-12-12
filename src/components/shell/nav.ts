@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, Building2, ClipboardCheck, FileText, LayoutDashboard, ScrollText, Settings, Timer } from 'lucide-react';
+import { AlertTriangle, BarChart3, Building2, ClipboardCheck, FileText, LayoutDashboard, Network, ScrollText, Settings, Timer } from 'lucide-react';
 import type { RoleId } from '@/lib/types';
 
 export const NAV = [
@@ -6,6 +6,7 @@ export const NAV = [
   { href: '/cases', label: 'Case Register', icon: FileText },
   { href: '/needs-confirmation', label: 'Needs confirmation', icon: ClipboardCheck, badge: 'queue' as const, sub: true },
   { href: '/overlaps', label: 'Overlap Alerts', icon: AlertTriangle, badge: 'overlaps' as const },
+  { href: '/trusts', label: 'Trust Links (L3)', icon: Network, badge: 'trusts' as const },
   { href: '/institutions', label: 'Institutions', icon: Building2 },
   { href: '/sla', label: 'SLA & Escalations', icon: Timer },
   { href: '/reports', label: 'Reports', icon: BarChart3 },
@@ -20,6 +21,8 @@ export const PAGE_TITLES: [string, string][] = [
   ['/needs-confirmation', 'Needs Confirmation'],
   ['/overlaps/', 'Case Cluster'],
   ['/overlaps', 'Overlap Alerts'],
+  ['/trusts/', 'Trust Profile'],
+  ['/trusts', 'Trust Links'],
   ['/institutions/', 'Institution Profile'],
   ['/institutions', 'Institutions'],
   ['/sla', 'SLA & Escalations'],

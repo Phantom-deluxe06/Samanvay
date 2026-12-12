@@ -21,11 +21,11 @@ export function OverlapAlertModal() {
         <DialogPrimitive.Overlay className="fixed inset-0 z-[55] bg-navy/50 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           data-tour="overlap-modal"
-          className="fixed left-1/2 top-1/2 z-[55] w-[620px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-card border-[1.5px] border-brand-saffron bg-white shadow-2xl animate-pop-in focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-[55] w-[620px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-card border-[1.5px] border-brand-saffron bg-card shadow-2xl animate-pop-in focus:outline-none"
         >
           {a && primary && (
             <>
-              <div className="flex gap-3 bg-[#FFF4E5] p-5">
+              <div className="flex gap-3 bg-[#FDF1E2] p-5">
                 <AlertIcon className="animate-pulse-ring" />
                 <div className="min-w-0">
                   <DialogPrimitive.Title className="text-base font-bold text-navy">Potential Overlapping Cases – Coordination Required</DialogPrimitive.Title>
@@ -35,7 +35,7 @@ export function OverlapAlertModal() {
                   </DialogPrimitive.Description>
                   <div className="mt-2 flex flex-wrap gap-1.5">{a.clusters.map((c) => <LevelBadge key={c.clusterId} level={c.level} />)}</div>
                 </div>
-                <DialogPrimitive.Close className="ml-auto h-fit rounded p-1 text-muted hover:bg-white hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" aria-label="Close">
+                <DialogPrimitive.Close className="ml-auto h-fit rounded p-1 text-muted hover:bg-card hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" aria-label="Close">
                   <X className="h-4 w-4" />
                 </DialogPrimitive.Close>
               </div>
@@ -52,6 +52,16 @@ export function OverlapAlertModal() {
                     </li>
                   ))}
                 </ul>
+                {a.trust && (
+                  <div className="mt-3 flex items-start gap-3 rounded-md border border-[#e7d6b0] bg-[#fbf6ea] p-3 text-[13px]" data-tour="trust-strip">
+                    <span className="mt-0.5 rounded-full bg-brand-gold px-1.5 py-0.5 text-[10px] font-bold text-white">L3</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-navy">The same trust runs other colleges with open cases</div>
+                      <div className="text-xs text-[#5c4a26]">{a.trust.name} · {a.trust.collegesWithOpen} colleges · {a.trust.openCases} open cases across {a.trust.bureaus.length} bureaus</div>
+                    </div>
+                    <button className="shrink-0 text-xs font-semibold text-brand-blue hover:underline" onClick={() => { showOverlap(null); router.push(`/trusts/${a.trust!.trustId}`); }}>Follow the trust</button>
+                  </div>
+                )}
                 <p className="mt-3 text-xs text-muted">Officers of every bureau involved have been notified. Nothing has been merged or closed — the cluster waits for an officer’s decision.</p>
                 <div className="mt-4 flex justify-end gap-2">
                   <Button variant="outline" onClick={() => showOverlap(null)}>Later</Button>

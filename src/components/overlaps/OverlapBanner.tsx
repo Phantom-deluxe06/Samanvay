@@ -68,7 +68,7 @@ export function OverlapBanner({ cluster, readOnly, className, compact }: { clust
   const text = `${cluster.institution.name} (AICTE ID ${cluster.aicteId}) has **${active} active cases** across ${joinBureaus(cluster.bureaus.map((b) => BUREAU_SHORT[b]))}. Suggested lead: ${BUREAU_NAMES[cluster.suggestedLead]}.`;
 
   return (
-    <div className={cn('flex flex-col gap-3 rounded-card border-[1.5px] border-brand-saffron bg-[#FFF4E5] p-4', !compact && 'sm:flex-row sm:items-center', className)} role="alert" data-tour="overlap-banner">
+    <div className={cn('flex flex-col gap-3 rounded-card border-[1.5px] border-brand-saffron bg-[#FDF1E2] p-4', !compact && 'sm:flex-row sm:items-center', className)} role="alert" data-tour="overlap-banner">
       <div className="flex min-w-0 flex-1 gap-3">
         <AlertIcon className="animate-pulse-ring" />
         <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export function OverlapBanner({ cluster, readOnly, className, compact }: { clust
         <Button variant="navy" size="sm" asChild><Link href={`/overlaps/${cluster.clusterId}`}>View cluster</Link></Button>
         {!readOnly && (
           cluster.leadAccepted ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 text-xs font-semibold text-brand-green"><Check className="h-3.5 w-3.5" /> Lead accepted</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-card px-2.5 text-xs font-semibold text-brand-green"><Check className="h-3.5 w-3.5" /> Lead accepted</span>
           ) : (
             <Button
               variant="outline"

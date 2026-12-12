@@ -89,7 +89,7 @@ function CasesInner() {
       )}
       <CaseTabs active="all" />
       {error ? (
-        <div className="rounded-card border border-line bg-white p-6 text-center text-sm">
+        <div className="rounded-card border border-line bg-card p-6 text-center text-sm">
           Could not load cases. <Button variant="link" onClick={() => refetch()}>Retry</Button>
         </div>
       ) : (
@@ -101,7 +101,7 @@ function CasesInner() {
           selectable
           onSelectionChange={setSelected}
           onRowClick={(r) => router.push(caseHref(r.caseId))}
-          rowClassName={(r) => (r.inCluster ? 'shadow-[inset_3px_0_0_#F39C34]' : undefined)}
+          rowClassName={(r) => (r.inCluster ? 'shadow-[inset_3px_0_0_#B45309]' : undefined)}
           emptyTitle="No cases match these filters"
           emptyBody="Try clearing a filter or searching by AICTE ID, alias or case ID."
           initialSorting={[{ id: 'received', desc: true }]}

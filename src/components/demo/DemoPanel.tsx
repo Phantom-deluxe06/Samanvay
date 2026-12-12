@@ -47,7 +47,7 @@ export function DemoPanel() {
     <Sheet open={panelOpen} onOpenChange={setPanel}>
       <SheetContent title="Demo controls" description="Prototype-only tools for judging. All data is synthetic." width="max-w-sm">
         <div className="space-y-4 p-4">
-          <section className="rounded-card border border-line bg-white p-4">
+          <section className="rounded-card border border-line bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold"><Play className="h-4 w-4 text-brand-saffron" /> Guided demo</div>
             <p className="mt-1 text-xs text-muted">Six steps on the real UI: two complaints with different spellings, the overlap alert, the cluster, the lead decision and an SLA breach. Starts from a clean demo dataset.</p>
             <Button
@@ -63,7 +63,7 @@ export function DemoPanel() {
             </Button>
           </section>
 
-          <section className="rounded-card border border-line bg-white p-4">
+          <section className="rounded-card border border-line bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold"><CalendarClock className="h-4 w-4 text-brand-blue" /> Time travel</div>
             <p className="mt-1 text-xs text-muted">Demo clock: <strong className="text-navy">{clock ? fmtDate(clock.now) : '…'}</strong>{clock?.offsetDays ? ` (+${clock.offsetDays} days)` : ''}. Jumping ahead runs the SLA monitor so breaches and escalations happen live.</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -75,7 +75,7 @@ export function DemoPanel() {
             </div>
           </section>
 
-          <section className="rounded-card border border-line bg-white p-4">
+          <section className="rounded-card border border-line bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold"><UserCog className="h-4 w-4 text-navy-2" /> Role quick-switch</div>
             <div className="mt-3 space-y-1.5">
               {ROLES.map((r) => (
@@ -89,7 +89,7 @@ export function DemoPanel() {
             </div>
           </section>
 
-          <section className="rounded-card border border-line bg-white p-4">
+          <section className="rounded-card border border-line bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold"><RotateCcw className="h-4 w-4 text-brand-red" /> Reset demo data</div>
             <p className="mt-1 text-xs text-muted">Re-seeds the synthetic dataset (seed 2026) and clears everything stored in this browser: new cases, decisions, settings, the clock.</p>
             {!confirmReset ? (

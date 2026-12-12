@@ -12,10 +12,10 @@ import { NAV } from './nav';
 export function Logo({ compact }: { compact?: boolean }) {
   return (
     <div className="leading-none">
-      <div className={cn('font-extrabold tracking-wide text-white', compact ? 'text-sm' : 'text-xl')}>
-        SAMAN<span className="text-brand-saffron">VAY</span>
+      <div className={cn('font-display font-semibold tracking-wide text-white', compact ? 'text-sm' : 'text-xl')}>
+        SAMAN<span className="text-[#f2b46b]">VAY</span>
       </div>
-      {!compact && <div className="mt-1 text-[10.5px] font-medium text-[#A9BCD8]">AICTE Complaint Monitoring</div>}
+      {!compact && <div className="mt-1 text-[10.5px] font-medium text-[#b9b6cc]">AICTE Complaint Monitoring</div>}
     </div>
   );
 }
@@ -57,8 +57,8 @@ export function Sidebar() {
                 <span className="hidden flex-1 truncate lg:inline">{item.label}</span>
                 {count > 0 && (
                   <span
-                    className={cn('rounded-full px-1.5 text-[10.5px] font-bold leading-[18px]', item.badge === 'overlaps' ? 'bg-brand-red text-white' : 'bg-brand-saffron text-navy', 'absolute right-1 top-0.5 lg:static')}
-                    aria-label={`${count} ${item.badge === 'overlaps' ? 'open overlap alerts' : 'cases need confirmation'}`}
+                    className={cn('rounded-full px-1.5 text-[10.5px] font-bold leading-[18px]', item.badge === 'overlaps' ? 'bg-brand-red text-white' : item.badge === 'trusts' ? 'bg-brand-gold text-white' : 'bg-brand-saffron text-white', 'absolute right-1 top-0.5 lg:static')}
+                    aria-label={`${count} ${item.badge === 'overlaps' ? 'open overlap alerts' : item.badge === 'trusts' ? 'trusts with open cases at several colleges' : 'cases need confirmation'}`}
                   >
                     {count > 99 ? '99+' : count}
                   </span>
@@ -71,7 +71,7 @@ export function Sidebar() {
       {session && (
         <div className="border-t border-white/10 p-3">
           <div className="hidden lg:block">
-            <div className="text-[11px] uppercase tracking-wide text-[#A9BCD8]">{role?.label}{session.region ? ` · ${session.region}` : ''}</div>
+            <div className="text-[11px] uppercase tracking-wide text-[#b9b6cc]">{role?.label}{session.region ? ` · ${session.region}` : ''}</div>
             <div className="mt-0.5 truncate text-[13px] font-semibold">{session.officer}</div>
           </div>
           <div className="mt-2 flex flex-col gap-1.5 lg:flex-row">

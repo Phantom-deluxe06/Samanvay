@@ -49,6 +49,8 @@ export interface OverlapNotice {
    * "same issue" match to an already-disposed complaint — a repeat complaint, worth knowing but not a coordination alert.
    */
   coordinationRequired: boolean;
+  /** L3: other colleges run by the same trust/society also have open cases (if any). */
+  trust?: TrustSummary;
 }
 
 export interface CaseMutationResult {
@@ -109,12 +111,13 @@ export interface InstitutionDetail extends InstitutionRow {
   threeYearCount: number;
   avgDisposalDays: number | null;
   clusters: Cluster[];
+  trust?: InstitutionTrust;
 }
 
 export interface OverviewFilters { from?: string; to?: string; region?: Region | 'ALL'; category?: Category | 'ALL' }
 
 export interface Overview {
-  kpis: { total: number; pending: number; underProcess: number; disposed: number; beyondSla: number; clusters: number };
+  kpis: { total: number; pending: number; underProcess: number; disposed: number; beyondSla: number; clusters: number; trustLinks?: number };
   workload: { bureau: BureauCode; open: number }[];
   ageing: { bucket: string; count: number }[];
   attention: InstitutionRow[];
@@ -143,6 +146,28 @@ export interface ModelQuality {
   l1Recall: number; l1Planted: number; l1Found: number;
   l2Recall: number; l2Planted: number; l2Found: number;
   threshold: number;
+  /** Present when the server runs the AI models. */
+  ai?: AiStatus;
+}
+
+export interface AiStatus {
+  /** minilm: sentence embeddings are live. tfidf: model not available, word statistics only. */
+  mode: 'minilm' | 'tfidf';
+  model?: string;
+  embeddedCases: number;
+  totalCases: number;
+  /** Category classifier trained on MiniLM embeddings, scored on a held-out 20%. */
+  classifier?: { accuracy: number; trainSize: number; testSize: number; keywordAccuracy: number };
+  semanticThreshold: number;
+  note?: string;
+}
+
+export interface CategorySuggestion {
+  category: Category;
+  confidence: number;
+  alternatives: { category: Category; confidence: number }[];
+  method: 'minilm' | 'tfidf' | 'keywords';
+  evidence: string[];
 }
 
 export interface AuditFilters { q?: string; actor?: string; action?: string; limit?: number }
@@ -158,11 +183,57 @@ export interface SlaSummary {
   stepDays: number;
 }
 
+// ───────────── L3: Follow the Trust ─────────────
+
+export interface TrustSummary {
+  trustId: string;
+  name: string;
+  chairman: string;
+  /** Colleges of the trust with open cases. */
+  collegesWithOpen: number;
+  openCases: number;
+  bureaus: BureauCode[];
+  sharedCategories: Category[];
+  blindSpot: boolean;
+  score: number;
+}
+
+export interface TrustCollege {
+  aicteId: string; name: string; city: string; region: Region;
+  openCases: number; totalCases: number; bureaus: BureauCode[];
+  risk: RiskBreakdown;
+}
+
+/**
+ * A case at a sibling college, as shown on a trust page. Officers see the facts needed to coordinate
+ * (bureau, category, status, timeline) but no complainant details; `canOpen` says if the full case is visible.
+ */
+export interface TrustCaseRef {
+  caseId: string; aicteId: string; bureau: BureauCode; category: Category; status: CaseStatus;
+  receivedAt: string; daysLeft: number; overdue: boolean; canOpen: boolean;
+}
+
+export interface TrustView extends TrustSummary {
+  /** True when the trust has an L3 signal (two or more of its colleges with open cases). */
+  signal: boolean;
+  reasons: string[];
+  colleges: TrustCollege[];
+  cases: TrustCaseRef[];
+  /** Bureaus of the current officer that are involved (empty for national roles). */
+  involvesMyBureau: boolean;
+}
+
+export interface InstitutionTrust {
+  trustId: string; name: string; chairman: string;
+  otherColleges: { aicteId: string; name: string; region: Region; openCases: number }[];
+  signal: boolean;
+}
+
 export interface QueueItem { case: CaseView; candidates: (NonNullable<MatchResult['candidates']>[number] & { institution?: Institution })[] }
 
 export interface NewInstitutionInput { name: string; city: string; state: string; region: Region; pincode: string; type: Institution['type'] }
 
-export interface Counts { overlaps: number; queue: number; unread: number }
+export interface Counts { overlaps: number; queue: number; unread: number; trusts: number }
 
 export interface SamanvayApi {
   setSession(session: Session | null): void;
@@ -179,6 +250,9 @@ export interface SamanvayApi {
   listClusters(): Promise<ClusterView[]>;
   getCluster(id: string): Promise<ClusterView>;
   decideCluster(id: string, decision: ClusterDecision): Promise<ClusterView>;
+
+  listTrusts(): Promise<TrustView[]>;
+  getTrust(id: string): Promise<TrustView>;
 
   listInstitutions(q?: string): Promise<InstitutionRow[]>;
   getInstitution(id: string): Promise<InstitutionDetail>;
@@ -201,6 +275,8 @@ export interface SamanvayApi {
   listNotifications(): Promise<AppNotification[]>;
   markNotificationsRead(ids?: string[]): Promise<void>;
   getCounts(): Promise<Counts>;
+
+  suggestCategory(description: string): Promise<CategorySuggestion>;
 
   // Demo controls (prototype only)
   getClock(): Promise<{ now: string; offsetDays: number; scenario: 'full' | 'demo' }>;

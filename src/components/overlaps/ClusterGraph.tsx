@@ -21,7 +21,7 @@ const stylesheet: StylesheetStyle[] = [
   {
     selector: 'node.inst',
     style: {
-      'background-color': '#0F2A52', shape: 'round-rectangle', width: 'label', height: 'label', padding: '14px',
+      'background-color': '#1B1F3B', shape: 'round-rectangle', width: 'label', height: 'label', padding: '14px',
       label: 'data(label)', color: '#fff', 'font-size': 11, 'font-weight': 'bold', 'text-wrap': 'wrap', 'text-max-width': '170px',
       'text-valign': 'center', 'text-halign': 'center', 'border-width': 3, 'border-color': 'data(riskColor)',
     },
@@ -35,14 +35,14 @@ const stylesheet: StylesheetStyle[] = [
     },
   },
   { selector: 'node.case.overdue', style: { 'border-width': 4, 'border-color': '#C0392B' } },
-  { selector: 'node.case.disposed', style: { opacity: 0.55, 'border-style': 'dashed', 'border-color': '#5B6B82' } },
-  { selector: 'node:selected', style: { 'overlay-color': '#F39C34', 'overlay-opacity': 0.25, 'overlay-padding': 6 } },
+  { selector: 'node.case.disposed', style: { opacity: 0.55, 'border-style': 'dashed', 'border-color': '#6B6878' } },
+  { selector: 'node:selected', style: { 'overlay-color': '#B45309', 'overlay-opacity': 0.25, 'overlay-padding': 6 } },
   { selector: 'edge.link', style: { width: 2, 'line-color': '#B9C7DA', 'curve-style': 'straight' } },
   {
     selector: 'edge.l2',
     style: {
-      width: 2.5, 'line-color': '#F39C34', 'line-style': 'dashed', 'curve-style': 'unbundled-bezier', 'control-point-distances': [40], 'control-point-weights': [0.5],
-      label: 'data(label)', 'font-size': 10, 'font-weight': 'bold', color: '#A35A0A', 'text-background-color': '#FFF4E5', 'text-background-opacity': 1, 'text-background-padding': '3px',
+      width: 2.5, 'line-color': '#B45309', 'line-style': 'dashed', 'curve-style': 'unbundled-bezier', 'control-point-distances': [40], 'control-point-weights': [0.5],
+      label: 'data(label)', 'font-size': 10, 'font-weight': 'bold', color: '#A35A0A', 'text-background-color': '#FDF1E2', 'text-background-opacity': 1, 'text-background-padding': '3px',
       'text-background-shape': 'roundrectangle',
     },
   },

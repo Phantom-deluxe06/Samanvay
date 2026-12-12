@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col pl-16 lg:pl-[220px]">
         <Topbar />
         <main className="flex-1 px-4 py-5 lg:px-6">{children}</main>
-        <footer className="px-6 pb-4 text-[11px] text-[#8796AB]">Prototype · synthetic data · SIH 2026 PS 26264</footer>
+        <footer className="px-6 pb-4 text-[11px] text-[#9A95A3]">Prototype · synthetic data · SIH 2026 PS 26264</footer>
       </div>
       <CommandPalette />
       <IntakeSheet />

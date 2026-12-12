@@ -10,6 +10,7 @@ import { buildIndex, type MatchIndex } from '@/engine/match';
 import { detectOverlaps, isOpen, suggestLead } from '@/engine/overlap';
 import { buildIdf, type Idf } from '@/engine/similarity';
 import { generateSeed, nextActionFor, type GroundTruth, type Scenario } from './seed';
+import { generateSeedExt, type SeedExt } from './seedExt';
 
 const STORAGE_KEY = 'samanvay.db.v1';
 const DAY = 86_400_000;
@@ -58,6 +59,14 @@ export class Db {
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped on every write; lets callers cache derived data. */
   version = 0;
+  /** Trusts, case movement and approval calendar (deterministic, rebuilt with the seed). */
+  ext!: SeedExt;
+  /**
+   * Optional semantic similarity between two complaint texts (0..1), set by the server when the
+   * MiniLM model is loaded. Used for L2 alongside TF-IDF so paraphrases with no shared words still link.
+   */
+  semantic?: (a: string, b: string) => number | undefined;
+  semanticThreshold = 0.82;
 
   constructor(state: DbState) {
     this.state = state;
@@ -205,7 +214,16 @@ export class Db {
     // L2 — same issue raised twice in different words
     const seen = new Set<string>();
     for (const c of open) {
-      const { l2 } = detectOverlaps(c, all, { idf: this.idf, l2Threshold: this.state.settings.l2Threshold });
+      const { l2: lexical } = detectOverlaps(c, all, { idf: this.idf, l2Threshold: this.state.settings.l2Threshold });
+      const l2 = [...lexical];
+      if (this.semantic) {
+        // Paraphrases: same institution, different words, same meaning (MiniLM cosine).
+        for (const o of all) {
+          if (o.caseId === c.caseId || l2.some((h) => h.case.caseId === o.caseId)) continue;
+          const sim = this.semantic(c.description, o.description);
+          if (sim !== undefined && sim >= this.semanticThreshold) l2.push({ case: o, similarity: Math.round(sim * 100) / 100 });
+        }
+      }
       for (const hit of l2) {
         const pair = [c.caseId, hit.case.caseId].sort();
         const key = pair.join('|');
@@ -351,6 +369,11 @@ export class Db {
     this.rebuildCaches();
   }
 
+  /** Wait for queued audit writes, so a save sees the whole chain. */
+  async settle() {
+    await this.auditQueue;
+  }
+
   isSeededCase(id: string) {
     return this.seededCaseIds.has(id);
   }
@@ -381,6 +404,8 @@ export function clearStorage() {
 /** Build a fresh database from the deterministic seed (clusters and SLA state included). */
 export async function buildFreshDb(scenario: Scenario, withAudit = true): Promise<Db> {
   const seed = generateSeed(scenario);
+  // Trust membership is fixed, so it always comes from the full seed, also in the guided-demo scenario.
+  const ext = generateSeedExt(scenario === 'full' ? seed : generateSeed('full'));
   const db = new Db({
     scenario,
     institutions: seed.institutions,
@@ -394,6 +419,7 @@ export async function buildFreshDb(scenario: Scenario, withAudit = true): Promis
     counters: seed.counters,
     truth: seed.truth,
   });
+  db.ext = ext;
   // Pretend the clock is frozen at ANCHOR while seeding so results are identical on every run.
   const realNow = db.now.bind(db);
   db.now = () => new Date(ANCHOR.getTime());

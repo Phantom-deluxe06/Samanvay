@@ -1,0 +1,37 @@
+# One command: docker compose up --build   then open http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: samanvay
+      POSTGRES_PASSWORD: samanvay
+      POSTGRES_DB: samanvay
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U samanvay -d samanvay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # Port 5433 on your PC, for `npm run dev` or a DB tool. Remove if 5433 is taken.
+    ports: ["5433:5432"]
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://samanvay:samanvay@db:5432/samanvay
+      # Change this for anything beyond a local demo (at least 32 characters).
+      JWT_SECRET: ${JWT_SECRET:-samanvay-local-demo-secret-change-me-0123456789}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Samanvay@2026}
+      SHOW_DEMO_ACCOUNTS: ${SHOW_DEMO_ACCOUNTS:-true}
+    ports:
+      - "3000:3000"
+    volumes:
+      - models:/app/.models
+
+volumes:
+  pgdata:
+  models:

@@ -81,7 +81,7 @@ export function DataTable<T>({
   const { pageIndex, pageSize: ps } = table.getState().pagination;
 
   return (
-    <div className="rounded-card border border-line bg-white">
+    <div className="rounded-card border border-line bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{toolbar}</div>
         <DropdownMenu>

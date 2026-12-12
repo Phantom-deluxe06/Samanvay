@@ -47,7 +47,7 @@ export default function SettingsPage() {
         )}
       />
       {ro && (
-        <div className="mb-4 flex items-center gap-2 rounded-card border border-line bg-white p-3 text-[13px] text-muted">
+        <div className="mb-4 flex items-center gap-2 rounded-card border border-line bg-card p-3 text-[13px] text-muted">
           <Lock className="h-4 w-4" /> Only the System Admin can change settings. You are seeing the current values.
         </div>
       )}
@@ -158,7 +158,7 @@ export default function SettingsPage() {
       </div>
       {isAdmin && dirty && (
         <div className="sticky bottom-4 mt-4 flex justify-end">
-          <div className="flex items-center gap-3 rounded-card border border-line bg-white p-3 shadow-lg">
+          <div className="flex items-center gap-3 rounded-card border border-line bg-card p-3 shadow-lg">
             <span className="text-xs text-muted">Unsaved changes</span>
             <Button variant="outline" size="sm" onClick={() => setS(structuredClone(data))}>Discard</Button>
             <Button size="sm" onClick={() => save()} disabled={update.isPending}><Save /> Save changes</Button>

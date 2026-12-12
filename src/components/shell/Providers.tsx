@@ -11,6 +11,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   const hydrate = useSession((s) => s.hydrate);
   React.useEffect(() => hydrate(), [hydrate]);
+  React.useEffect(() => {
+    // After a server-side role switch, refetch everything with the new role's token.
+    const on = () => void client.invalidateQueries();
+    window.addEventListener('samanvay:session', on);
+    return () => window.removeEventListener('samanvay:session', on);
+  }, [client]);
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={150}>
