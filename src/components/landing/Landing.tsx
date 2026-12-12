@@ -7,6 +7,7 @@ import { homeFor } from '@/components/shell/nav';
 import { HeroArt } from './HeroArt';
 import { StoryGraph } from './StoryGraph';
 import { MEDIA } from './media';
+import { storyStep } from './story';
 import { useReducedMotion, useRevealAll, useScrollProgress, useStickyWorks, WordReveal } from './motion';
 
 const STAGES = [
@@ -50,8 +51,10 @@ export function Landing() {
   useRevealAll(root);
   const { session } = useSession();
   const enter = session ? homeFor(session.role) : '/login';
-  const stage = pinned ? Math.min(3, p * 3.4 + 0.6) : 3;
-  const active = Math.min(2, Math.floor(Math.max(0, stage - 1)));
+  // The story has three steps. Each gets an equal third of the pinned scroll:
+  // step 1 for progress 0 to 1/3, step 2 to 2/3, step 3 for the last third.
+  const { active, seg } = storyStep(pinned ? p : 1);
+  const stage = pinned ? active + 1 : 3;
 
   return (
     <div ref={root} className="grain relative min-h-screen bg-ivory text-navy" style={{ overflowX: 'clip' }}>
@@ -136,8 +139,8 @@ export function Landing() {
       </div>
 
       {/* pinned scroll story */}
-      <section id="story" ref={story} className={!pinned ? 'relative' : 'relative h-[300vh]'}>
-        <div className={!pinned ? 'mx-auto max-w-6xl px-5 py-20' : 'sticky top-0 mx-auto flex h-[100svh] max-w-6xl items-center px-5'}>
+      <section id="story" ref={story} className={!pinned ? 'relative' : 'relative h-[400vh]'}>
+        <div className={!pinned ? 'mx-auto max-w-6xl px-5 py-20' : 'sticky top-0 mx-auto flex h-[100svh] max-w-6xl items-center px-5 pt-16'}>
           <div className="grid w-full items-center gap-10 lg:grid-cols-2">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-saffron">How it links</div>
@@ -152,7 +155,7 @@ export function Landing() {
               </div>
               {pinned && (
                 <div className="mt-6 flex gap-2" aria-hidden>
-                  {STAGES.map((s, i) => <span key={s.tag} className="h-1 w-16 overflow-hidden rounded-full bg-line"><span className="block h-full bg-brand-blue transition-all" style={{ width: `${Math.min(100, Math.max(0, (stage - 1 - i) * 100))}%` }} /></span>)}
+                  {STAGES.map((s, i) => <span key={s.tag} className="h-1 w-16 overflow-hidden rounded-full bg-line"><span className="block h-full bg-brand-blue transition-all" style={{ width: `${Math.min(100, Math.max(0, (seg - i) * 100))}%` }} /></span>)}
                 </div>
               )}
             </div>
