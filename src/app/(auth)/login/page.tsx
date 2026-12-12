@@ -22,6 +22,8 @@ interface DemoAccount { email: string; name: string; role: RoleId; region?: Regi
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grain relative min-h-screen overflow-hidden bg-ivory">
+      <img src="/media/hero-bg.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] w-full object-cover object-bottom opacity-80" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ivory via-ivory/75 to-ivory/10" aria-hidden />
       <div className="blob blob-a left-[-120px] top-[-80px] h-[420px] w-[420px]" />
       <div className="blob blob-b bottom-[-140px] right-[-100px] h-[460px] w-[460px]" />
       <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.05fr_1fr]">{children}</div>
